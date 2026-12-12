@@ -1,0 +1,10 @@
+# Web 后端运行依赖
+fastapi>=0.165
+uvicorn>=0.55
+pydantic>=2.14
+
+# 测试依赖（fastapi.testclient 需要）
+httpx>=0.29
+
+# 可选：本地 GGUF 推理后端
+# llama-cpp-python

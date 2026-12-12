@@ -1,0 +1,2894 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyZone · 多元宇宙工作台</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --card: #101720;
+    --card-hi: #141d29;
+    --line: #1c2735;
+    --line-soft: #16202c;
+    --text: #e9eff9;
+    --text-dim: #aebdd2;
+    --muted: #78879d;
+    --accent: #7b8cff;
+    --accent-dim: #7b8cff1f;
+    --ok: #35d39c;
+    --warn: #f0b64a;
+    --err: #f07a76;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  ::selection { background: #7b8cff45; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(1200px 620px at 50% -12%, #16203400 0%, #070a10 55%) no-repeat, var(--bg);
+    color: var(--text);
+    font: 14.5px/1.65 "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    padding: 12px 26px 0;
+    background: #080c13e8;
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .toprow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .toprow .row { justify-content: flex-end; }
+  #healthText { max-width: 460px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(160deg, #8f9cff, #5866e8); color: #080c13;
+    font-weight: 700; font-size: 15px; box-shadow: 0 6px 18px #5866e855; }
+  header h1 { font-size: 15.5px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: -2px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0 6px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; }
+  .tabs a { color: #93a2b8; text-decoration: none; font-size: 12.5px; padding: 6px 12px;
+    border: 1px solid transparent; border-radius: 999px; white-space: nowrap;
+    transition: color .15s, background .15s, border-color .15s; }
+  .tabs a:hover { color: var(--text); background: #131b28; border-color: #233044; }
+  .tabs a.active { color: #080c13; background: #7b8cff; border-color: #7b8cff; font-weight: 500; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 26px 36px; display: grid; gap: 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: inset 0 1px 0 #ffffff06, 0 1px 2px #00000040;
+    scroll-margin-top: 132px;
+  }
+  .card h2 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600;
+    margin: 0 0 16px; padding-bottom: 13px; border-bottom: 1px solid var(--line-soft);
+    color: #e4ecf9; letter-spacing: .01em; }
+  .card h2 .idx { font: 600 10.5px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em;
+    color: var(--accent); background: var(--accent-dim); border: 1px solid #7b8cff33;
+    padding: 4px 6px; border-radius: 6px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label { color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea {
+    background: #0a0f17; color: var(--text); border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 10px; min-height: 34px; transition: border-color .15s, box-shadow .15s;
+  }
+  input:hover, select:hover, textarea:hover { border-color: #26344a; }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #6f80e8; box-shadow: 0 0 0 3px #7b8cff26;
+  }
+  input[type="checkbox"], input[type="radio"] { min-height: 0; width: 15px; height: 15px;
+    padding: 0; accent-color: var(--accent); }
+  input[type="file"] { padding: 5px 8px; }
+  textarea { line-height: 1.6; }
+  button {
+    background: #16202d; color: var(--text); border: 1px solid #24303f; border-radius: 9px;
+    padding: 7px 13px; min-height: 34px; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .06s;
+  }
+  button:hover { background: #1c2836; border-color: #2d3b4f; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  button.primary { background: linear-gradient(180deg, #8090ff, #6472e8); border-color: #6472e8;
+    color: #070b12; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.danger { background: #1a1416; border-color: #4a2a2c; color: #ff9d99; }
+  button.danger:hover { background: #24181a; border-color: #6a3436; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted);
+    background: #0d131c; }
+  .badge.ok { color: var(--ok); border-color: #1e4b3c; background: #0c1a16; }
+  .badge.warn { color: var(--warn); border-color: #503d17; background: #1a1509; }
+  .badge.err { color: var(--err); border-color: #4a2222; background: #1a0f11; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .mono { font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; font-size: 12.5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px; font-size: 11px; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; color: #8292a8; border-bottom: 1px solid var(--line); }
+  td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+  tbody tr:hover td { background: #ffffff05; }
+  tr:last-child td { border-bottom: none; }
+  td:last-child, td:nth-child(3) { white-space: nowrap; }
+
+  ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  ul.list li { display: flex; gap: 12px; align-items: center; justify-content: space-between;
+    background: #0b1017; border: 1px solid var(--line-soft); border-radius: 10px; padding: 12px 14px;
+    transition: border-color .15s, background .15s; }
+  ul.list li:hover { border-color: var(--line); background: #0e1521; }
+  ul.list li .name { font-weight: 500; flex: 1 1 auto; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ul.list li > div { flex: 1 1 auto; min-width: 0; }
+  ul.list li > .row { flex: 0 0 auto; flex-wrap: nowrap; }
+  ul.list li button, .region-card button, td button {
+    min-height: 30px; padding: 5px 11px; font-size: 12.5px; }
+  .story-meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; }
+
+  .field-group { display: none; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .field-group.active { display: flex; }
+  .field-group input { min-width: 220px; }
+  details summary { color: var(--muted); font-size: 12.5px; cursor: pointer; }
+  details summary:hover { color: var(--text-dim); }
+
+  #messages { margin: 14px 0; display: grid; gap: 10px; max-height: 48vh; overflow: auto; padding-right: 6px; }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap;
+    word-break: break-word; font-size: 13.5px; }
+  .msg.assistant { background: #131b27; border: 1px solid #1e2b3c; justify-self: start;
+    border-top-left-radius: 5px; }
+  .msg.user { background: #1b2a52; border: 1px solid #2b3d6f; justify-self: end;
+    border-top-right-radius: 5px; }
+  .msg .who { display: block; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
+    color: #8194ad; margin-bottom: 4px; }
+  .msg.narration { background: #0c131d; border: 1px dashed #26344a; justify-self: stretch;
+    max-width: 100%; color: #9fb1c8; font-style: italic; }
+  .msg.narration .who { color: #6d819c; font-style: normal; }
+  details.sys { background: #0a1017; border: 1px dashed #233044; border-radius: 10px; padding: 8px 12px; }
+  details.sys summary { color: var(--muted); font-size: 12px; }
+  details.sys pre { white-space: pre-wrap; font-size: 12px; color: #9db0c9; margin: 8px 0 0;
+    font-family: ui-monospace, Consolas, monospace; }
+  #chatInput, #storyInput, #directorInput { flex: 1; min-height: 56px; resize: vertical; }
+  #directorWorld, #chatChar, #storyChar { min-width: 200px; max-width: 340px; }
+
+  .story-stage, .news-stage { margin: 14px 0; display: grid; gap: 10px; max-height: 50vh;
+    overflow: auto; background: #0a0f17; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .news-stage { max-height: 46vh; }
+  .story-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 26px 0; }
+  .story-meta { color: var(--muted); font-size: 12px; }
+
+  .news-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin: 6px 0; }
+  .news-card { background: #0b1119; border: 1px solid var(--line-soft); border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; display: grid; gap: 8px; align-content: start;
+    transition: border-color .15s, background .15s, transform .15s; }
+  .news-card:hover { border-color: #2c3d5a; background: #0f1724; transform: translateY(-1px); }
+  .news-card.active { border-color: #6f80e8; box-shadow: 0 0 0 1px #7b8cff40; }
+  .news-card .news-title { font-weight: 600; line-height: 1.5; font-size: 13.5px; }
+  .news-card .news-lede { color: #a3b4ca; font-size: 12.5px; }
+  .news-card .news-meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11.5px;
+    color: var(--muted); align-items: center; }
+  .news-body { white-space: pre-wrap; color: #d5e0f0; line-height: 1.8; }
+
+  .script-body { min-height: 260px; }
+  .script-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .cast-pick { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-size: 12.5px;
+    background: #0b1119; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .dial { width: 150px; accent-color: var(--accent); }
+
+  .region-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .region-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    background: var(--card-hi); display: grid; gap: 10px;
+    transition: border-color .15s, transform .15s; }
+  .region-card:hover { border-color: #2b3a4f; }
+  .region-card.current { border-color: #2a5f4d; background: #0f1b1a;
+    box-shadow: inset 3px 0 0 var(--ok); }
+  .region-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .region-card .row { gap: 6px; }
+  .region-head strong { font-size: 14px; font-weight: 600; }
+  .file-label { cursor: pointer; }
+
+  .search-wrap { position: relative; margin-left: auto; }
+  #searchBox { width: 300px; padding-left: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236f8098' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 11px center; }
+  .search-results { position: absolute; top: 40px; right: 0; width: 400px; max-height: 60vh;
+    overflow: auto; background: #0e141e; border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px; z-index: 30; box-shadow: 0 24px 60px #000000cc; }
+  .search-results.hidden { display: none; }
+  .search-group { font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: #6f8098; padding: 8px 10px 4px; }
+  .search-hit { display: block; width: 100%; min-height: 0; text-align: left; background: transparent;
+    border: 0; border-radius: 8px; padding: 8px 10px; color: var(--text); cursor: pointer; font-size: 13px; }
+  .search-hit:hover { background: #17202e; border-color: transparent; }
+  .search-hit .muted { display: block; font-size: 12px; margin-top: 2px; }
+
+  .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  #log { background: #060a10; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    height: 200px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; margin: 10px 0 0; }
+  #log span.ok { color: var(--ok); } #log span.err { color: var(--err); } #log span.info { color: #7e8ea5; }
+  #toasts { position: fixed; right: 20px; bottom: 20px; display: grid; gap: 10px; z-index: 40; }
+  .toast { background: #121a26; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 11px 15px; max-width: 380px; font-size: 13px;
+    box-shadow: 0 16px 40px #000000aa; }
+  .toast.ok { border-left-color: var(--ok); } .toast.err { border-left-color: var(--err); }
+  .hidden { display: none !important; }
+  .footer { text-align: center; color: #64748b; font-size: 12px; padding: 12px 0 26px;
+    border-top: 1px solid var(--line-soft); margin-top: 8px; }
+  .footer .mono { font-size: 11.5px; }
+
+  #messages, .story-stage, .news-stage, #log, .search-results { scrollbar-width: thin;
+    scrollbar-color: #2a3850 transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #202b3c; border-radius: 8px;
+    border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #2b3950; background-clip: padding-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  @media (max-width: 900px) {
+    #healthText { display: none; }
+  }
+  @media (max-width: 980px) {
+    .grid2, .news-grid { grid-template-columns: 1fr; }
+    main { padding: 18px 16px 30px; }
+    header { padding: 12px 16px 0; }
+    .search-wrap { margin-left: 0; width: 100%; }
+    .search-wrap input { width: 100%; }
+    .card { scroll-margin-top: 150px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="toprow">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div>
+        <h1>MyZone</h1>
+        <div class="sub">多元宇宙工作台 · 世界管理者吉泽斯</div>
+      </div>
+    </div>
+    <div class="row" style="margin-left:auto">
+      <span id="healthBadge" class="badge">未连接</span>
+      <span id="healthText" class="muted"></span>
+      <a id="docsLink" href="/docs" target="_blank" class="muted" style="text-decoration:none">API 文档 ↗</a>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <label>API 地址 <input id="baseUrl" class="mono" size="26"></label>
+    <button id="btnReloadAll">刷新全部</button>
+    <span class="search-wrap">
+      <input id="searchBox" placeholder="搜索角色 / 故事 / 世界观 / 稿件" size="26" autocomplete="off">
+      <div id="searchResults" class="search-results hidden"></div>
+    </span>
+  </div>
+
+  <nav class="tabs">
+    <a href="#regionCard">世界</a>
+    <a href="#sec-config">模型</a>
+    <a href="#sec-chars">角色</a>
+    <a href="#sec-stories">故事书</a>
+    <a href="#sec-director">导演</a>
+    <a href="#sec-community">社区</a>
+    <a href="#sec-chat">对话</a>
+    <a href="#sec-log">日志</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="card" id="regionCard">
+    <h2><span class="idx">00</span>世界管理者吉泽斯</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button id="btnReloadRegions">刷新区域</button>
+      <span id="regionHint" class="muted">加载中…</span>
+      <span id="guardBadge" class="badge">内容模式读取中</span>
+      <span id="regionOp" class="muted"></span>
+    </div>
+    <div id="regionList" class="region-grid"><div class="muted">加载中…</div></div>
+
+    <div class="row" style="margin-top:12px">
+      <input id="newRegionName" placeholder="新区域名，例如 赛博城市" size="24" autocomplete="off">
+      <label><input type="checkbox" id="newRegionInherit" checked> 继承当前区域的模型配置</label>
+      <button id="btnCreateRegion" class="primary">新建区域</button>
+      <label class="file-label">
+        <input id="importRegionFile" type="file" accept=".zip,application/zip" hidden>
+        <span class="badge">导入区域（zip）</span>
+      </label>
+      <span class="muted">一个区域 = 一整套数据：角色、故事书、世界观、稿件、模型配置。切换后所有玩法只看得到当前区域。</span>
+    </div>
+
+    <details id="trashBox" style="margin-top:12px">
+      <summary class="muted">回收站（删除的区域可以恢复）</summary>
+      <div id="trashList" class="region-grid" style="margin-top:8px"></div>
+    </details>
+
+    <details style="margin-top:12px">
+      <summary class="muted">内容模式</summary>
+      <div class="row" style="margin-top:8px">
+        <input id="guardCode" type="password" placeholder="授权口令" size="22" autocomplete="off">
+        <button id="btnGuardVerify">提交</button>
+        <span id="guardHint" class="muted"></span>
+      </div>
+    </details>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="sec-config">
+      <h2><span class="idx">01</span>LLM 配置</h2>
+      <div class="row" style="margin-bottom:10px">
+        <button id="btnLoadConfig">刷新列表</button>
+        <button id="btnOllamaModels">拉取 Ollama 模型</button>
+        <span id="configHint" class="muted"></span>
+      </div>
+      <table>
+        <thead><tr><th>文件</th><th>类型 / 目标</th><th style="width:92px">状态</th><th style="width:136px">操作</th></tr></thead>
+        <tbody id="configBody"><tr><td colspan="4" class="muted">加载中…</td></tr></tbody>
+      </table>
+
+      <details style="margin-top:12px">
+        <summary class="muted">新建 / 导入配置</summary>
+        <form id="cfgForm" style="margin-top:10px" autocomplete="off">
+          <div class="row">
+            <label>类型
+              <select id="cfgType">
+                <option value="ollama">Ollama（本地服务）</option>
+                <option value="api">API（OpenAI 兼容）</option>
+                <option value="gguf">GGUF（本地文件）</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-group active" data-type="ollama">
+            <label>模型 <input id="cfgOllamaModel" list="ollamaModels" placeholder="dolphin3:latest"></label>
+          </div>
+          <datalist id="ollamaModels"></datalist>
+
+          <div class="field-group" data-type="api">
+            <label>API 地址 <input id="cfgApiUrl" placeholder="https://api.deepseek.com/v1"></label>
+            <label>API Key <input id="cfgApiKey" placeholder="sk-..." type="password"></label>
+            <label>模型名 <input id="cfgApiModel" placeholder="deepseek-chat"></label>
+          </div>
+
+          <div class="field-group" data-type="gguf">
+            <label>GGUF 路径 <input id="cfgGgufPath" placeholder="D:\models\xxx.gguf" size="40"></label>
+            <label>n_ctx <input id="cfgGgufCtx" type="number" value="4096" style="width:100px"></label>
+          </div>
+
+          <div class="row" style="margin:10px 0">
+            <label><input type="checkbox" id="cfgTest" checked> 保存前测试连通</label>
+            <label><input type="checkbox" id="cfgActivate" checked> 保存后立即激活</label>
+            <button class="primary" type="submit">保存配置</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section class="card" id="sec-chars">
+      <h2><span class="idx">02</span>角色</h2>
+      <div class="row" style="margin-bottom:10px">
+        <button id="btnLoadChars">刷新列表</button>
+        <span id="charHint" class="muted"></span>
+      </div>
+      <ul class="list" id="charList"><li class="muted">加载中…</li></ul>
+
+      <details style="margin-top:12px">
+        <summary class="muted">新建角色</summary>
+        <form id="charForm" style="margin-top:10px" autocomplete="off">
+          <div class="row" style="margin-bottom:8px">
+            <label>角色名 <input id="charName" required placeholder="如：世界管理员吉泽斯"></label>
+            <label>口头禅 <input id="charCatch" placeholder="可留空"></label>
+            <label>语言风格 <input id="charStyle" placeholder="如：神秘，友好"></label>
+          </div>
+          <label>事件（每行一条，格式 <span class="mono">名称 | 描述</span>）</label>
+          <textarea id="charEvents" rows="4" style="width:100%;margin:6px 0" placeholder="理想房东 | 把公寓交给主角管理，只在乎主角是否开心"></textarea>
+          <div class="row"><button class="primary" type="submit">创建角色</button></div>
+        </form>
+      </details>
+
+      <details style="margin-top:10px">
+        <summary class="muted">角色卡 JSON</summary>
+        <pre id="charPreview" class="mono" style="white-space:pre-wrap;max-height:220px;overflow:auto;margin:8px 0 0"></pre>
+      </details>
+    </section>
+  </div>
+
+  <section class="card" id="sec-stories">
+    <h2><span class="idx">03</span>多元宇宙 · 故事书</h2>
+    <div class="row" style="margin-bottom:8px">
+      <button id="btnLoadStories">刷新书架</button>
+      <span id="storyHint" class="muted">导入一段事件文本，模型提炼核心逻辑后成书</span>
+    </div>
+    <ul class="list" id="storyList"><li class="muted">加载中…</li></ul>
+
+    <details style="margin-top:12px">
+      <summary class="muted">新建故事（导入事件文本 → 提炼核心逻辑）</summary>
+      <form id="storyForm" style="margin-top:10px" autocomplete="off">
+        <div class="row" style="margin-bottom:8px">
+          <label>书名 <input id="storyName" placeholder="可留空，由模型起名"></label>
+        </div>
+        <label>事件描述（一段文字即可，如冬泳、夏夜停电、楼顶放风筝）</label>
+        <textarea id="storyText" rows="5" style="width:100%;margin:6px 0" placeholder="冬泳是人们在冬天去水里游泳，能让人强身健体，但怕冷的人有些难以接受。"></textarea>
+        <div class="row"><button class="primary" type="submit">提炼成书</button></div>
+      </form>
+    </details>
+
+    <details style="margin-top:10px">
+      <summary class="muted">故事书详情（原文 / 核心逻辑 / 规则 / 阶段）</summary>
+      <pre id="storyPreview" class="mono" style="white-space:pre-wrap;max-height:260px;overflow:auto;margin:8px 0 0"></pre>
+      <div class="row" style="margin-top:8px">
+        <button id="btnStoryEdit">按当前内容保存修改</button>
+        <span class="story-meta">详情是 JSON，可直接改书名、核心逻辑、规则、阶段后保存；改书名会同步改文件名</span>
+      </div>
+    </details>
+
+    <div class="row" style="margin-top:12px">
+      <label>人物 <select id="storyChar" style="min-width:180px"></select></label>
+      <button id="btnOpenStory" class="primary" disabled>进入故事</button>
+      <button id="btnCloseStory" disabled>合上故事</button>
+      <span id="storySessionInfo" class="muted">未开始</span>
+    </div>
+    <div id="storyMessages" class="story-stage"><div class="story-empty">选一本书、一个人物，点【进入故事】</div></div>
+    <div class="row">
+      <textarea id="storyInput" placeholder="输入主角的语言和动作，如：我脱下外套，先伸一只脚试了试水温…" disabled></textarea>
+      <button id="storySend" class="primary" disabled>发送</button>
+    </div>
+  </section>
+  <section class="card" id="sec-director">
+    <h2><span class="idx">04</span>多元宇宙 · 导演</h2>
+    <div class="row" style="margin-bottom:8px">
+      <button id="btnLoadWorldviews">刷新世界观</button>
+      <span id="worldHint" class="muted">先写一个世界观，再挑 1-3 个主人公开演</span>
+    </div>
+    <ul class="list" id="worldList"><li class="muted">加载中…</li></ul>
+
+    <details style="margin-top:12px">
+      <summary class="muted">新建世界观（自己写设定，随时可改）</summary>
+      <form id="worldForm" style="margin-top:10px" autocomplete="off">
+        <div class="row" style="margin-bottom:8px">
+          <label>名字 <input id="worldName" placeholder="可留空，自动取设定开头"></label>
+          <label>基调 <input id="worldTone" placeholder="如：荒诞，冷幽默"></label>
+        </div>
+        <label>世界设定（一段文字）</label>
+        <textarea id="worldSetting" rows="4" style="width:100%;margin:6px 0" placeholder="这是一个由卡通构成的世界，房子和云都长着眼睛，规则由画师决定。"></textarea>
+        <div class="row"><button class="primary" type="submit">保存世界观</button></div>
+      </form>
+    </details>
+
+    <details style="margin-top:10px">
+      <summary class="muted">世界观 JSON（可直接改后保存）</summary>
+      <pre id="worldPreview" class="mono" style="white-space:pre-wrap;max-height:220px;overflow:auto;margin:8px 0 0"></pre>
+      <div class="row" style="margin-top:8px">
+        <button id="btnWorldEdit">按当前内容保存修改</button>
+        <span class="muted">改名会同步改文件名</span>
+      </div>
+    </details>
+
+    <div class="row" style="margin-top:12px">
+      <label>世界观 <select id="directorWorld" style="min-width:180px"></select></label>
+      <span class="muted">主人公（最多 3 个）</span>
+      <span id="directorCast" class="row"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label><input type="checkbox" id="directorParticipant"> 我参演（扮演「主角」）</label>
+      <button id="btnOpenDirector" class="primary" disabled>开幕</button>
+      <button id="btnCloseDirector" disabled>落幕</button>
+      <span id="directorInfo" class="muted">未开始</span>
+    </div>
+
+    <div id="directorStage" class="story-stage"><div class="story-empty">选一个世界观、勾 1-3 个主人公，点【开幕】</div></div>
+
+    <div class="row">
+      <textarea id="directorInput" placeholder="玩家操作：导演可宣读背景或指定动作；参演时写「主角」的台词与动作" disabled></textarea>
+      <button id="directorSend" class="primary" disabled>发送</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>让谁行动 <select id="actorPick" style="min-width:140px" disabled></select></label>
+      <button id="btnActorAction" disabled>让 TA 行动一次</button>
+      <button id="btnFree" disabled>自由演绎</button>
+      <button id="btnCut" class="danger" disabled>Cut</button>
+      <span id="directorMode" class="badge">待机</span>
+    </div>
+  </section>
+  <section class="card" id="sec-community">
+    <h2><span class="idx">05</span>社区</h2>
+    <div class="row" style="margin-bottom:8px">
+      <button id="btnNewsRefresh" class="primary">刷新新闻</button>
+      <label for="intensityDial">劲爆调节器</label>
+      <input id="intensityDial" class="dial" type="range" min="0" max="3" step="1" value="0">
+      <span id="intensityLabel" class="badge">平常</span>
+      <span id="newsHint" class="muted">角色自己上新闻；点标题看正文，点赞 / 不喜欢会调这类话题出现频率</span>
+    </div>
+    <div id="newsGrid" class="news-grid"><div class="story-empty">还没有新闻，点【刷新新闻】</div></div>
+    <div id="newsDetail" class="news-stage"><div class="story-empty">点上面一条新闻查看详情</div></div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnLikeNews" disabled>👍 点赞</button>
+      <button id="btnDislikeNews" disabled>👎 不喜欢</button>
+      <span id="newsDetailInfo" class="muted"></span>
+    </div>
+    <div id="tasteLine" class="story-meta" style="margin-top:6px">话题偏好：还没有任何点赞 / 不喜欢</div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0 10px">
+    <div class="row" style="margin-bottom:8px">
+      <span style="font-weight:600">写稿 · 长故事</span>
+      <span id="scriptHint" class="muted">勾 1-3 个角色，按调节器当前档位分段写；不保存就随进程丢掉</span>
+    </div>
+    <div id="scriptCast" class="row" style="gap:6px;flex-wrap:wrap"></div>
+    <div class="row" style="margin-top:8px">
+      <label>参考来源 <select id="scriptRefKind" style="min-width:130px"></select></label>
+      <label>取哪一本 <select id="scriptRefPick" style="min-width:150px" disabled></select></label>
+      <label>字数 <select id="scriptLength"></select></label>
+      <button id="btnScriptStart" class="primary">开始写</button>
+      <button id="btnScriptNext" disabled>继续写下一段</button>
+      <button id="btnScriptDrop" class="danger" disabled>丢弃</button>
+    </div>
+    <textarea id="scriptRefText" placeholder="参考文本：粘贴一段背景 / 设定 / 前情（选「自己粘贴」时才用）" style="margin-top:8px;min-height:70px;display:none"></textarea>
+    <div class="row" style="margin-top:8px">
+      <label>标题 <input id="scriptTitle" placeholder="保存名，默认用模型起的标题"></label>
+      <span id="scriptInfo" class="muted">还没有稿子</span>
+    </div>
+    <div id="scriptOutline" class="story-meta" style="white-space:pre-wrap;margin-top:6px"></div>
+    <textarea id="scriptBody" class="script-body" placeholder="正文（写完整后可以直接在这里手动改）" disabled></textarea>
+    <div class="row" style="margin-top:8px">
+      <textarea id="scriptNeed" placeholder="打回要求：如「节奏再快一点」「加一段两人吵架」" style="min-height:60px"></textarea>
+      <button id="btnScriptRewrite" disabled>打回重写</button>
+      <button id="btnScriptSave" disabled>保存</button>
+    </div>
+    <div id="savedScripts" class="story-meta" style="margin-top:8px">已保存稿件：还没有</div>
+    <div id="savedPreview" class="story-stage" style="display:none"></div>
+  </section>
+  <section class="card" id="sec-chat">
+    <h2><span class="idx">06</span>对话</h2>
+    <div class="row" style="margin-bottom:8px">
+      <label>角色 <select id="chatChar" style="min-width:180px"></select></label>
+      <label>模式
+        <select id="chatMode">
+          <option value="visit">拜访（我先开口）</option>
+          <option value="invite">应邀（角色先开口）</option>
+        </select>
+      </label>
+      <button id="btnNewSession" class="primary">新建会话</button>
+      <button id="btnCloseSession" disabled>结束会话</button>
+      <span id="sessionInfo" class="muted">未开始</span>
+    </div>
+    <div id="messages"></div>
+    <div class="row">
+      <textarea id="chatInput" placeholder="输入消息，Ctrl + Enter 发送" disabled></textarea>
+      <button id="btnSend" class="primary" disabled>发送</button>
+    </div>
+  </section>
+
+  <section class="card" id="sec-log">
+    <h2><span class="idx">07</span>请求日志</h2>
+    <div class="row">
+      <button id="btnClearLog">清空日志</button>
+      <span class="muted">所有请求与状态码都记在这里，便于核对接口行为</span>
+    </div>
+    <pre id="log"></pre>
+  </section>
+
+  <div class="footer">MyZone · 多元宇宙工作台 · 数据都在本机 · <span id="originText" class="mono"></span></div>
+</main>
+<div id="toasts"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  const state = {
+    // 由后端托管时用当前 origin；直接双击打开 file:// 时回退到本地默认端口
+    baseUrl: location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:8000",
+    session: null,
+    chars: [],
+    stories: [],
+    storyPick: null,
+    storySession: null,
+    worlds: [],
+    worldPick: null,
+    directorSession: null,
+    castPicks: [],
+    freeRunning: false,
+    news: null,
+    newsPick: null,
+    script: null,
+    scriptPicks: [],
+    scriptRefs: null,
+    region: null,
+    charBuiltin: [],
+    regions: [],
+    adult: false,
+    searchTimer: null,
+  };
+
+  const el = {
+    baseUrl: $("#baseUrl"),
+    healthBadge: $("#healthBadge"),
+    healthText: $("#healthText"),
+    docsLink: $("#docsLink"),
+    configBody: $("#configBody"),
+    configHint: $("#configHint"),
+    cfgForm: $("#cfgForm"),
+    cfgType: $("#cfgType"),
+    cfgOllamaModel: $("#cfgOllamaModel"),
+    cfgApiUrl: $("#cfgApiUrl"),
+    cfgApiKey: $("#cfgApiKey"),
+    cfgApiModel: $("#cfgApiModel"),
+    cfgGgufPath: $("#cfgGgufPath"),
+    cfgGgufCtx: $("#cfgGgufCtx"),
+    cfgTest: $("#cfgTest"),
+    cfgActivate: $("#cfgActivate"),
+    ollamaModels: $("#ollamaModels"),
+    charList: $("#charList"),
+    charHint: $("#charHint"),
+    charForm: $("#charForm"),
+    charPreview: $("#charPreview"),
+    chatChar: $("#chatChar"),
+    chatMode: $("#chatMode"),
+    btnNewSession: $("#btnNewSession"),
+    btnCloseSession: $("#btnCloseSession"),
+    sessionInfo: $("#sessionInfo"),
+    messages: $("#messages"),
+    chatInput: $("#chatInput"),
+    btnSend: $("#btnSend"),
+    log: $("#log"),
+    storyList: $("#storyList"),
+    storyHint: $("#storyHint"),
+    storyForm: $("#storyForm"),
+    storyName: $("#storyName"),
+    storyText: $("#storyText"),
+    storyPreview: $("#storyPreview"),
+    storyChar: $("#storyChar"),
+    btnOpenStory: $("#btnOpenStory"),
+    btnCloseStory: $("#btnCloseStory"),
+    storySessionInfo: $("#storySessionInfo"),
+    storyMessages: $("#storyMessages"),
+    storyInput: $("#storyInput"),
+    storySend: $("#storySend"),
+    worldList: $("#worldList"),
+    worldHint: $("#worldHint"),
+    worldForm: $("#worldForm"),
+    worldName: $("#worldName"),
+    worldTone: $("#worldTone"),
+    worldSetting: $("#worldSetting"),
+    worldPreview: $("#worldPreview"),
+    directorWorld: $("#directorWorld"),
+    directorCast: $("#directorCast"),
+    directorParticipant: $("#directorParticipant"),
+    btnOpenDirector: $("#btnOpenDirector"),
+    btnCloseDirector: $("#btnCloseDirector"),
+    directorInfo: $("#directorInfo"),
+    directorStage: $("#directorStage"),
+    directorInput: $("#directorInput"),
+    directorSend: $("#directorSend"),
+    actorPick: $("#actorPick"),
+    btnActorAction: $("#btnActorAction"),
+    btnFree: $("#btnFree"),
+    btnCut: $("#btnCut"),
+    directorMode: $("#directorMode"),
+    newsGrid: $("#newsGrid"),
+    newsHint: $("#newsHint"),
+    newsDetail: $("#newsDetail"),
+    newsDetailInfo: $("#newsDetailInfo"),
+    tasteLine: $("#tasteLine"),
+    intensityDial: $("#intensityDial"),
+    intensityLabel: $("#intensityLabel"),
+    btnNewsRefresh: $("#btnNewsRefresh"),
+    btnLikeNews: $("#btnLikeNews"),
+    btnDislikeNews: $("#btnDislikeNews"),
+    scriptCast: $("#scriptCast"),
+    scriptHint: $("#scriptHint"),
+    scriptRefKind: $("#scriptRefKind"),
+    scriptRefPick: $("#scriptRefPick"),
+    scriptRefText: $("#scriptRefText"),
+    scriptLength: $("#scriptLength"),
+    scriptTitle: $("#scriptTitle"),
+    scriptBody: $("#scriptBody"),
+    scriptInfo: $("#scriptInfo"),
+    scriptOutline: $("#scriptOutline"),
+    scriptNeed: $("#scriptNeed"),
+    btnScriptStart: $("#btnScriptStart"),
+    btnScriptNext: $("#btnScriptNext"),
+    btnScriptRewrite: $("#btnScriptRewrite"),
+    btnScriptSave: $("#btnScriptSave"),
+    btnScriptDrop: $("#btnScriptDrop"),
+    savedScripts: $("#savedScripts"),
+    savedPreview: $("#savedPreview"),
+    regionList: $("#regionList"),
+    regionHint: $("#regionHint"),
+    regionOp: $("#regionOp"),
+    newRegionName: $("#newRegionName"),
+    newRegionInherit: $("#newRegionInherit"),
+    trashList: $("#trashList"),
+    trashBox: $("#trashBox"),
+    importRegionFile: $("#importRegionFile"),
+    guardBadge: $("#guardBadge"),
+    guardCode: $("#guardCode"),
+    guardHint: $("#guardHint"),
+    searchBox: $("#searchBox"),
+    searchResults: $("#searchResults"),
+  };
+
+  // ----------------------------------------------------------- 基础工具
+  function log(level, text) {
+    const span = document.createElement("span");
+    span.className = level === "OK" ? "ok" : level === "ERR" ? "err" : "info";
+    const time = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    span.textContent = `[${time}] ${level.padEnd(4)} ${text}`;
+    el.log.appendChild(span);
+    el.log.appendChild(document.createTextNode("\n"));
+    while (el.log.childNodes.length > 600) el.log.removeChild(el.log.firstChild);
+    el.log.scrollTop = el.log.scrollHeight;
+  }
+
+  function toast(text, type) {
+    const box = document.createElement("div");
+    box.className = "toast " + (type || "");
+    box.textContent = text;
+    $("#toasts").appendChild(box);
+    setTimeout(() => box.remove(), 4000);
+  }
+
+  function fail(err, where) {
+    const msg = err && err.message ? err.message : String(err);
+    toast(msg, "err");
+    log("ERR", (where ? where + " · " : "") + msg);
+  }
+
+  async function api(path, options) {
+    const opts = options || {};
+    const method = opts.method || "GET";
+    const url = state.baseUrl.replace(/\/+$/, "") + path;
+    const init = { method: method, headers: {} };
+    if (opts.body !== undefined) {
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+
+    const t0 = performance.now();
+    let res;
+    try {
+      res = await fetch(url, init);
+    } catch (e) {
+      log("ERR", `${method} ${path} · 网络错误：${e.message}`);
+      throw new Error(`连不上 ${state.baseUrl}（确认后端已启动、地址正确）`);
+    }
+
+    const ms = Math.round(performance.now() - t0);
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+
+    log(res.ok ? "OK" : "ERR", `${method} ${path} · ${res.status} · ${ms}ms`);
+    if (!res.ok) {
+      let detail = data && data.detail;
+      if (detail && typeof detail !== "string") detail = JSON.stringify(detail);
+      throw new Error(detail || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  const typeLabel = { ollama: "Ollama", api: "API", gguf: "GGUF" };
+
+  function targetOf(cfg) {
+    if (!cfg) return "-";
+    if (cfg.type === "api") return `${cfg.model || "?"} @ ${cfg.api_url || "?"}`;
+    if (cfg.type === "ollama") return `${cfg.model || "?"} @ ${cfg.base_url || "?"}`;
+    return `${cfg.gguf_path || "?"}（n_ctx ${cfg.n_ctx}）`;
+  }
+
+  // ----------------------------------------------------------- 状态
+  async function loadHealth() {
+    try {
+      const h = await api("/api/health");
+      el.healthBadge.textContent = h.active_config ? "配置可用" : "未激活配置";
+      el.healthBadge.className = "badge " + (h.active_config ? "ok" : "warn");
+      el.healthText.textContent =
+        `角色 ${h.character_count} · 会话 ${h.session_count} · 故事 ${h.story_count}` +
+        ` · 世界观 ${h.worldview_count} · 新闻 ${h.news_count}` +
+        (h.active_config ? "" : ` · ${h.active_config_reason}`);
+    } catch (e) {
+      el.healthBadge.textContent = "连接失败";
+      el.healthBadge.className = "badge err";
+      el.healthText.textContent = e.message;
+    }
+  }
+
+  // ----------------------------------------------------------- 配置
+  async function loadConfig() {
+    try {
+      const data = await api("/api/config");
+      renderConfig(data);
+    } catch (e) {
+      fail(e, "加载配置");
+    }
+  }
+
+  function renderConfig(data) {
+    el.configBody.innerHTML = "";
+    el.configHint.textContent = data.available ? "当前激活配置可用" : data.reason;
+
+    if (!data.files.length) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td colspan="4" class="muted">还没有任何配置，用下面的表单导入一份</td>';
+      el.configBody.appendChild(tr);
+      return;
+    }
+
+    data.files.forEach((item) => {
+      const tr = document.createElement("tr");
+
+      const f = document.createElement("td");
+      f.className = "mono";
+      f.textContent = item.file;
+
+      const t = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = typeLabel[item.config.type] || item.config.type;
+      t.appendChild(badge);
+      const target = document.createElement("div");
+      target.className = "muted mono";
+      target.textContent = targetOf(item.config);
+      t.appendChild(target);
+
+      const s = document.createElement("td");
+      const stateBadge = document.createElement("span");
+      stateBadge.className = "badge " + (item.active ? "ok" : "");
+      stateBadge.textContent = item.active ? "已激活" : "未激活";
+      s.appendChild(stateBadge);
+
+      const a = document.createElement("td");
+      const b1 = document.createElement("button");
+      b1.textContent = "激活";
+      b1.disabled = item.active;
+      b1.addEventListener("click", () => activateConfig(item.file));
+      const b2 = document.createElement("button");
+      b2.className = "danger";
+      b2.textContent = "删除";
+      b2.style.marginLeft = "6px";
+      b2.addEventListener("click", () => deleteConfig(item.file));
+      a.appendChild(b1);
+      a.appendChild(b2);
+
+      tr.append(f, t, s, a);
+      el.configBody.appendChild(tr);
+    });
+  }
+
+  async function activateConfig(file) {
+    try {
+      toast(`正在测试并激活 ${file} …`, "");
+      await api(`/api/config/activate/${encodeURIComponent(file)}?test=true`, { method: "POST" });
+      toast("已激活", "ok");
+      await Promise.all([loadConfig(), loadHealth()]);
+    } catch (e) {
+      fail(e, "激活配置");
+    }
+  }
+
+  async function deleteConfig(file) {
+    if (!confirm(`确定删除配置 ${file} ？`)) return;
+    try {
+      await api(`/api/config/${encodeURIComponent(file)}`, { method: "DELETE" });
+      toast("已删除", "ok");
+      await Promise.all([loadConfig(), loadHealth()]);
+    } catch (e) {
+      fail(e, "删除配置");
+    }
+  }
+
+  async function loadOllamaModels() {
+    try {
+      const data = await api("/api/config/ollama/models");
+      el.ollamaModels.innerHTML = "";
+      data.models.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        el.ollamaModels.appendChild(opt);
+      });
+      if (!data.models.length) toast("Ollama 里没有已安装模型（先 ollama pull）", "err");
+      else toast(`已获取 ${data.models.length} 个模型`, "ok");
+    } catch (e) {
+      fail(e, "获取 Ollama 模型");
+    }
+  }
+
+  async function submitConfig(ev) {
+    ev.preventDefault();
+    const type = el.cfgType.value;
+    const payload = { type: type };
+    if (type === "ollama") {
+      if (!el.cfgOllamaModel.value.trim()) return toast("请填写模型名", "err");
+      payload.model = el.cfgOllamaModel.value.trim();
+    } else if (type === "api") {
+      payload.api_url = el.cfgApiUrl.value.trim();
+      payload.api_key = el.cfgApiKey.value.trim();
+      payload.model = el.cfgApiModel.value.trim();
+    } else if (type === "gguf") {
+      payload.gguf_path = el.cfgGgufPath.value.trim();
+      payload.n_ctx = Number(el.cfgGgufCtx.value) || 4096;
+    }
+
+    const btn = ev.submitter || $('#cfgForm button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = "保存中…";
+    try {
+      const q = `?test=${el.cfgTest.checked}&activate=${el.cfgActivate.checked}`;
+      const res = await api(`/api/config${q}`, { method: "POST", body: payload });
+      toast(`已保存 ${res.file}${res.activated ? "（已激活）" : ""}`, "ok");
+      await Promise.all([loadConfig(), loadHealth()]);
+    } catch (e) {
+      fail(e, "保存配置");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "保存配置";
+    }
+  }
+
+  // ----------------------------------------------------------- 角色
+  async function loadChars() {
+    try {
+      const data = await api("/api/characters");
+      state.chars = data.characters || [];
+      state.charBuiltin = data.builtin || [];
+      renderChars();
+      renderScriptCast();
+      fillChatSelect();
+      fillStoryCharSelect();
+      renderCastPicks();
+      fillDirectorWorldSelect();
+      el.charHint.textContent = `共 ${state.chars.length} 个角色`;
+    } catch (e) {
+      fail(e, "加载角色");
+    }
+  }
+
+  function renderChars() {
+    el.charList.innerHTML = "";
+    if (!state.chars.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "还没有角色，先在下面创建一个";
+      el.charList.appendChild(li);
+      return;
+    }
+    state.chars.forEach((name) => {
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.className = "name";
+      label.textContent = name;
+
+      const ops = document.createElement("span");
+      ops.className = "row";
+      const bView = document.createElement("button");
+      bView.textContent = "查看";
+      bView.addEventListener("click", () => viewChar(name));
+      const bUse = document.createElement("button");
+      bUse.textContent = "用作对话";
+      bUse.addEventListener("click", () => {
+        el.chatChar.value = name;
+        toast(`对话角色已切到「${name}」`, "ok");
+        $("#chatInput").focus();
+      });
+      if (state.charBuiltin.indexOf(name) >= 0) {
+        const lock = document.createElement("span");
+        lock.className = "badge";
+        lock.textContent = "内置 · 不可删除";
+        ops.append(bView, bUse, lock);
+      } else {
+        const bDel = document.createElement("button");
+        bDel.className = "danger";
+        bDel.textContent = "删除";
+        bDel.addEventListener("click", () => deleteChar(name));
+        ops.append(bView, bUse, bDel);
+      }
+
+      li.append(label, ops);
+      el.charList.appendChild(li);
+    });
+  }
+
+  function fillChatSelect() {
+    const current = el.chatChar.value;
+    el.chatChar.innerHTML = "";
+    if (!state.chars.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "（无角色）";
+      el.chatChar.appendChild(opt);
+      el.btnNewSession.disabled = true;
+      return;
+    }
+    el.btnNewSession.disabled = false;
+    state.chars.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      el.chatChar.appendChild(opt);
+    });
+    if (current && state.chars.includes(current)) el.chatChar.value = current;
+  }
+
+  async function viewChar(name) {
+    try {
+      const card = await api(`/api/characters/${encodeURIComponent(name)}`);
+      el.charPreview.textContent = JSON.stringify(card, null, 2);
+      el.charPreview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (e) {
+      fail(e, "读取角色");
+    }
+  }
+
+  async function deleteChar(name) {
+    if (!confirm(`确定删除角色「${name}」？`)) return;
+    try {
+      await api(`/api/characters/${encodeURIComponent(name)}`, { method: "DELETE" });
+      toast("已删除角色", "ok");
+      await Promise.all([loadChars(), loadHealth()]);
+    } catch (e) {
+      fail(e, "删除角色");
+    }
+  }
+
+  async function submitChar(ev) {
+    ev.preventDefault();
+    const name = $("#charName").value.trim();
+    const events = $("#charEvents").value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+      const parts = line.split(/[|｜]/);
+      return { name: (parts[0] || "").trim(), description: (parts[1] || "").trim() };
+    }).filter((e) => e.name);
+
+    try {
+      await api("/api/characters", {
+        method: "POST",
+        body: {
+          name: name,
+          catchphrase: $("#charCatch").value.trim(),
+          style: $("#charStyle").value.trim(),
+          events: events,
+        },
+      });
+      toast(`角色「${name}」已创建`, "ok");
+      el.charForm.reset();
+      await Promise.all([loadChars(), loadHealth()]);
+    } catch (e) {
+      fail(e, "创建角色");
+    }
+  }
+
+  // ----------------------------------------------------------- 多元宇宙 · 故事书
+  async function loadStories() {
+    try {
+      const data = await api("/api/stories");
+      state.stories = data.stories || [];
+      renderStories();
+      el.storyHint.textContent = state.stories.length
+        ? `书架共 ${state.stories.length} 本，点「翻开」选中一本`
+        : "书架是空的：导入一段事件文本就能成书";
+    } catch (e) {
+      fail(e, "加载书架");
+    }
+  }
+
+  function renderStories() {
+    el.storyList.innerHTML = "";
+    if (!state.stories.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "还没有故事书，先在下面导入一段事件描述";
+      el.storyList.appendChild(li);
+      return;
+    }
+    state.stories.forEach((story) => {
+      const li = document.createElement("li");
+      const left = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = "《" + story.name + "》";
+      const meta = document.createElement("div");
+      meta.className = "story-meta";
+      const cast = story.cast && story.cast.length ? "登场 " + story.cast.join(" / ") : "尚无人物登场";
+      meta.textContent = story.core_logic + "｜" + cast;
+      left.append(name, meta);
+
+      const ops = document.createElement("span");
+      ops.className = "row";
+      const bOpen = document.createElement("button");
+      bOpen.textContent = "翻开";
+      bOpen.addEventListener("click", () => pickStory(story.name));
+      const bView = document.createElement("button");
+      bView.textContent = "查看";
+      bView.addEventListener("click", () => viewStory(story.name));
+      const bDel = document.createElement("button");
+      bDel.className = "danger";
+      bDel.textContent = "删除";
+      bDel.addEventListener("click", () => deleteStory(story.name));
+      ops.append(bOpen, bView, bDel);
+      li.append(left, ops);
+      el.storyList.appendChild(li);
+    });
+  }
+
+  function pickStory(name) {
+    state.storyPick = name;
+    el.storySessionInfo.textContent = `已选中《${name}》，选人物后点【进入故事】`;
+    el.btnOpenStory.disabled = !(state.storyPick && el.storyChar.value);
+    toast(`已翻开《${name}》`, "ok");
+  }
+
+  async function viewStory(name) {
+    try {
+      const story = await api(`/api/stories/${encodeURIComponent(name)}`);
+      el.storyPreview.textContent = JSON.stringify(story, null, 2);
+      state.storyPick = state.storyPick || name;
+      el.storyPreview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (e) {
+      fail(e, "读取故事书");
+    }
+  }
+
+  async function deleteStory(name) {
+    if (!confirm(`确定删除故事书《${name}》？`)) return;
+    try {
+      await api(`/api/stories/${encodeURIComponent(name)}`, { method: "DELETE" });
+      toast("已删除故事书", "ok");
+      if (state.storyPick === name) state.storyPick = null;
+      if (state.storySession && state.storySession.story === name) await closeStory(true);
+      await Promise.all([loadStories(), loadHealth()]);
+    } catch (e) {
+      fail(e, "删除故事书");
+    }
+  }
+
+  async function submitStory(ev) {
+    ev.preventDefault();
+    const text = el.storyText.value.trim();
+    if (!text) return toast("先写一段事件描述", "err");
+    const btn = ev.submitter || $('#storyForm button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = "提炼中…";
+    el.storyHint.textContent = "模型正在提炼核心逻辑…";
+    try {
+      const story = await api("/api/stories", {
+        method: "POST",
+        body: { name: el.storyName.value.trim() || null, text: text },
+      });
+      toast(`《${story.name}》已成书`, "ok");
+      el.storyForm.reset();
+      state.storyPick = story.name;
+      await Promise.all([loadStories(), loadHealth()]);
+      await viewStory(story.name);
+    } catch (e) {
+      fail(e, "提炼成书");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "提炼成书";
+      el.storyHint.textContent = "导入一段事件文本，模型提炼核心逻辑后成书";
+    }
+  }
+
+  async function saveStoryEdit() {
+    if (!state.storyPick) return toast("先翻开一本书", "err");
+    let story;
+    try {
+      story = JSON.parse(el.storyPreview.textContent);
+    } catch (e) {
+      return toast("详情不是合法 JSON：" + e.message, "err");
+    }
+    try {
+      const saved = await api(`/api/stories/${encodeURIComponent(state.storyPick)}`, {
+        method: "PUT",
+        body: story,
+      });
+      state.storyPick = saved.name;
+      toast(`已保存《${saved.name}》`, "ok");
+      await Promise.all([loadStories(), loadHealth()]);
+      await viewStory(saved.name);
+    } catch (e) {
+      fail(e, "保存故事书");
+    }
+  }
+
+  // ----------------------------------------------------------- 多元宇宙 · 导演
+  async function loadWorldviews() {
+    try {
+      const data = await api("/api/worldviews");
+      state.worlds = data.worldviews || [];
+      renderWorldviews();
+      fillDirectorWorldSelect();
+      el.worldHint.textContent = state.worlds.length
+        ? `书架共 ${state.worlds.length} 个世界观，选一个再勾主人公`
+        : "书架是空的：写一段世界设定就能建一个";
+    } catch (e) {
+      fail(e, "加载世界观");
+    }
+  }
+
+  function renderWorldviews() {
+    el.worldList.innerHTML = "";
+    if (!state.worlds.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "还没有世界观，先在下面写一个";
+      el.worldList.appendChild(li);
+      return;
+    }
+    state.worlds.forEach((wv) => {
+      const li = document.createElement("li");
+      const left = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = "《" + wv.name + "》";
+      const meta = document.createElement("div");
+      meta.className = "story-meta";
+      meta.textContent = (wv.tone ? wv.tone + "｜" : "") + wv.setting;
+      left.append(name, meta);
+
+      const ops = document.createElement("span");
+      ops.className = "row";
+      const bUse = document.createElement("button");
+      bUse.textContent = "选用";
+      bUse.addEventListener("click", () => {
+        state.worldPick = wv.name;
+        el.directorWorld.value = wv.name;
+        updateOpenDirectorState();
+        toast(`世界观已选《${wv.name}》`, "ok");
+      });
+      const bView = document.createElement("button");
+      bView.textContent = "查看";
+      bView.addEventListener("click", () => viewWorld(wv.name));
+      const bDel = document.createElement("button");
+      bDel.className = "danger";
+      bDel.textContent = "删除";
+      bDel.addEventListener("click", () => deleteWorld(wv.name));
+      ops.append(bUse, bView, bDel);
+      li.append(left, ops);
+      el.worldList.appendChild(li);
+    });
+  }
+
+  async function viewWorld(name) {
+    try {
+      const wv = await api(`/api/worldviews/${encodeURIComponent(name)}`);
+      state.worldPick = name;
+      el.worldPreview.textContent = JSON.stringify(wv, null, 2);
+      el.worldPreview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (e) {
+      fail(e, "读取世界观");
+    }
+  }
+
+  async function deleteWorld(name) {
+    if (!confirm(`确定删除世界观《${name}》？`)) return;
+    try {
+      await api(`/api/worldviews/${encodeURIComponent(name)}`, { method: "DELETE" });
+      toast("已删除世界观", "ok");
+      if (state.worldPick === name) { state.worldPick = null; el.worldPreview.textContent = ""; }
+      await Promise.all([loadWorldviews(), loadHealth()]);
+    } catch (e) {
+      fail(e, "删除世界观");
+    }
+  }
+
+  async function submitWorld(ev) {
+    ev.preventDefault();
+    const setting = el.worldSetting.value.trim();
+    if (!setting) return toast("先写世界设定", "err");
+    const btn = ev.submitter || $('#worldForm button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = "保存中…";
+    try {
+      const wv = await api("/api/worldviews", {
+        method: "POST",
+        body: {
+          name: el.worldName.value.trim() || null,
+          setting: setting,
+          tone: el.worldTone.value.trim(),
+        },
+      });
+      toast(`世界观《${wv.name}》已保存`, "ok");
+      el.worldForm.reset();
+      state.worldPick = wv.name;
+      await Promise.all([loadWorldviews(), loadHealth()]);
+      el.directorWorld.value = wv.name;
+      updateOpenDirectorState();
+      await viewWorld(wv.name);
+    } catch (e) {
+      fail(e, "保存世界观");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "保存世界观";
+    }
+  }
+
+  async function saveWorldEdit() {
+    if (!state.worldPick) return toast("先选一个世界观", "err");
+    let wv;
+    try {
+      wv = JSON.parse(el.worldPreview.textContent);
+    } catch (e) {
+      return toast("详情不是合法 JSON：" + e.message, "err");
+    }
+    try {
+      const saved = await api(`/api/worldviews/${encodeURIComponent(state.worldPick)}`, {
+        method: "PUT",
+        body: wv,
+      });
+      state.worldPick = saved.name;
+      toast(`已保存《${saved.name}》`, "ok");
+      await Promise.all([loadWorldviews(), loadHealth()]);
+      el.directorWorld.value = saved.name;
+      updateOpenDirectorState();
+      await viewWorld(saved.name);
+    } catch (e) {
+      fail(e, "保存世界观");
+    }
+  }
+
+  function fillDirectorWorldSelect() {
+    const current = el.directorWorld.value;
+    el.directorWorld.innerHTML = "";
+    if (!state.worlds.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "（无世界观）";
+      el.directorWorld.appendChild(opt);
+      updateOpenDirectorState();
+      return;
+    }
+    state.worlds.forEach((wv) => {
+      const opt = document.createElement("option");
+      opt.value = wv.name;
+      opt.textContent = wv.name;
+      el.directorWorld.appendChild(opt);
+    });
+    if (current && state.worlds.some((wv) => wv.name === current)) el.directorWorld.value = current;
+    updateOpenDirectorState();
+  }
+
+  function renderCastPicks() {
+    state.castPicks = (state.castPicks || []).filter((name) => state.chars.includes(name));
+    el.directorCast.innerHTML = "";
+    if (!state.chars.length) {
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = "（无角色，先去「2. 角色」建）";
+      el.directorCast.appendChild(span);
+      updateOpenDirectorState();
+      return;
+    }
+    state.chars.forEach((name) => {
+      const label = document.createElement("label");
+      label.className = "cast-pick";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = name;
+      box.checked = state.castPicks.includes(name);
+      box.addEventListener("change", () => toggleCast(name, box.checked));
+      const text = document.createElement("span");
+      text.textContent = name;
+      label.append(box, text);
+      el.directorCast.appendChild(label);
+    });
+    updateOpenDirectorState();
+  }
+
+  function toggleCast(name, checked) {
+    const picks = state.castPicks.filter((item) => item !== name);
+    if (checked) {
+      if (picks.length >= 3) {
+        toast("主人公最多 3 个", "err");
+        renderCastPicks();
+        return;
+      }
+      picks.push(name);
+    }
+    state.castPicks = picks;
+    renderCastPicks();
+  }
+
+  function updateOpenDirectorState() {
+    const ready = !!(el.directorWorld.value && state.castPicks.length);
+    el.btnOpenDirector.disabled = !ready || !!state.directorSession;
+  }
+
+  function setDirectorMode(text, kind) {
+    el.directorMode.textContent = text;
+    el.directorMode.className = "badge" + (kind === "warn" ? " warn" : "");
+  }
+
+  function pushDirectorBubble(kind, who, text) {
+    const bubble = document.createElement("div");
+    bubble.className = "msg " + kind;
+    const label = document.createElement("span");
+    label.className = "who";
+    label.textContent = who;
+    const body = document.createElement("div");
+    body.textContent = text;
+    bubble.append(label, body);
+
+    const empty = el.directorStage.querySelector(".story-empty");
+    if (empty) empty.remove();
+    el.directorStage.appendChild(bubble);
+    el.directorStage.scrollTop = el.directorStage.scrollHeight;
+    return bubble;
+  }
+
+  function renderDirectorText(text, session) {
+    const cast = (session && session.cast) || [];
+    const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let last = null;
+    String(text || "").split(/\r?\n/).forEach((line) => {
+      const raw = line.trim();
+      if (!raw) return;
+      let m;
+      if ((m = raw.match(/^旁白\s*[：:]\s*(.*)$/))) { last = pushDirectorBubble("narration", "旁白", m[1]); return; }
+      if ((m = raw.match(/^主角\s*[：:]\s*(.*)$/))) { last = pushDirectorBubble("user", "主角", m[1]); return; }
+      if ((m = raw.match(/^导演\s*[：:]\s*(.*)$/))) { last = pushDirectorBubble("narration", "导演", m[1]); return; }
+      for (const name of cast) {
+        if ((m = raw.match(new RegExp("^" + escape(name) + "\\s*[：:]\\s*(.*)$")))) {
+          last = pushDirectorBubble("assistant", name, m[1]);
+          return;
+        }
+      }
+      if (last) last.querySelector("div").textContent += " " + raw;
+      else last = pushDirectorBubble("narration", "旁白", raw);
+    });
+    el.directorStage.scrollTop = el.directorStage.scrollHeight;
+  }
+
+  function appendDirectorMessage(m, session) {
+    if (m.role === "system") {
+      const box = document.createElement("details");
+      box.className = "sys";
+      const sum = document.createElement("summary");
+      sum.textContent = "导演 system 提示词（点击展开）";
+      const pre = document.createElement("pre");
+      pre.textContent = m.content;
+      box.append(sum, pre);
+      el.directorStage.appendChild(box);
+      return;
+    }
+    if (m.role === "user") {
+      const raw = String(m.content || "").trim();
+      const hit = raw.match(/^(导演|主角|旁白)\s*[：:]\s*([\s\S]*)$/);
+      if (hit) pushDirectorBubble(hit[1] === "主角" ? "user" : "narration", hit[1], hit[2]);
+      else pushDirectorBubble("narration", "导演指令", raw.replace(/^（导演指令）/, ""));
+      return;
+    }
+    renderDirectorText(m.content, session);
+  }
+
+  async function openDirector() {
+    const worldview = el.directorWorld.value;
+    const cast = state.castPicks.slice();
+    if (!worldview) return toast("先选一个世界观", "err");
+    if (!cast.length) return toast("至少勾一个主人公", "err");
+    if (state.directorSession) return toast("先落幕再开下一场", "err");
+    el.btnOpenDirector.disabled = true;
+    el.directorInfo.textContent = "正在开幕…";
+    try {
+      const session = await api("/api/director/sessions", {
+        method: "POST",
+        body: { worldview: worldview, cast: cast, participant: el.directorParticipant.checked },
+      });
+      state.directorSession = session;
+      state.freeRunning = false;
+      state.worldPick = session.worldview;
+      el.directorStage.innerHTML = "";
+      el.directorInfo.textContent = `《${session.worldview}》 · ${session.cast.join("、")} · 会话 ${session.id}` +
+        (session.participant ? " · 你演主角" : " · 你是导演");
+      session.messages.forEach((m) => appendDirectorMessage(m, session));
+      el.directorInput.disabled = false;
+      el.directorInput.value = "";
+      el.directorInput.placeholder = session.participant
+        ? "写「主角」的台词与动作；也可用「导演：」或「旁白：」下指令"
+        : "写导演指令：宣读背景、推进时间，或指定某个角色做一个动作";
+      el.directorSend.disabled = false;
+      el.btnCloseDirector.disabled = false;
+      el.btnFree.disabled = false;
+      el.btnActorAction.disabled = false;
+      el.btnCut.disabled = true;
+      el.actorPick.innerHTML = "";
+      session.cast.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        el.actorPick.appendChild(opt);
+      });
+      el.actorPick.disabled = false;
+      setDirectorMode("待机", "");
+      el.directorInput.focus();
+      await Promise.all([loadWorldviews(), loadHealth()]);
+    } catch (e) {
+      el.directorInfo.textContent = "未开始";
+      fail(e, "开幕");
+    } finally {
+      updateOpenDirectorState();
+    }
+  }
+
+  async function sendDirector() {
+    if (!state.directorSession) return toast("先开幕", "err");
+    const content = el.directorInput.value.trim();
+    if (!content) return;
+    if (state.freeRunning) await cutFree(true);
+
+    const hit = content.match(/^(导演|旁白|主角)\s*[：:]\s*([\s\S]+)$/);
+    if (hit) pushDirectorBubble(hit[1] === "主角" ? "user" : "narration", hit[1], hit[2]);
+    else if (state.directorSession.participant) pushDirectorBubble("user", "主角", content);
+    else pushDirectorBubble("narration", "导演", content);
+
+    el.directorInput.value = "";
+    el.directorSend.disabled = true;
+    try {
+      const res = await api(`/api/director/sessions/${state.directorSession.id}/player`, {
+        method: "POST",
+        body: { content: content },
+      });
+      renderDirectorText(res.reply, state.directorSession);
+      setDirectorMode(res.mode === "free" ? `自由演绎 · 第${res.free_round}轮` : "待机", res.mode === "free" ? "warn" : "");
+    } catch (e) {
+      el.directorInput.value = content;
+      fail(e, "玩家操作");
+    } finally {
+      el.directorSend.disabled = false;
+      el.directorInput.focus();
+    }
+  }
+
+  async function actorAction() {
+    if (!state.directorSession) return toast("先开幕", "err");
+    const character = el.actorPick.value;
+    if (!character) return toast("没有可行动的主人公", "err");
+    if (state.freeRunning) await cutFree(true);
+    el.btnActorAction.disabled = true;
+    try {
+      const res = await api(`/api/director/sessions/${state.directorSession.id}/action`, {
+        method: "POST",
+        body: { character: character },
+      });
+      renderDirectorText(res.reply, state.directorSession);
+    } catch (e) {
+      fail(e, "指定行动");
+    } finally {
+      el.btnActorAction.disabled = false;
+      el.directorInput.focus();
+    }
+  }
+
+  async function freeLoop() {
+    if (!state.directorSession || state.freeRunning) return;
+    const sid = state.directorSession.id;
+    state.freeRunning = true;
+    el.btnFree.disabled = true;
+    el.btnActorAction.disabled = true;
+    el.directorSend.disabled = true;
+    el.btnCut.disabled = false;
+    setDirectorMode("自由演绎 · 开场", "warn");
+    try {
+      while (state.freeRunning && state.directorSession && state.directorSession.id === sid) {
+        const res = await api(`/api/director/sessions/${sid}/free-step`, { method: "POST" });
+        if (!state.freeRunning || !state.directorSession || state.directorSession.id !== sid) break;
+        const sep = document.createElement("div");
+        sep.className = "story-meta";
+        sep.style.textAlign = "center";
+        sep.textContent = `自由演绎 · 第 ${res.free_round} 轮`;
+        el.directorStage.appendChild(sep);
+        renderDirectorText(res.reply, state.directorSession);
+        setDirectorMode(`自由演绎 · 第${res.free_round}轮`, "warn");
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    } catch (e) {
+      fail(e, "自由演绎");
+    } finally {
+      state.freeRunning = false;
+      el.btnCut.disabled = true;
+      el.btnFree.disabled = !state.directorSession;
+      el.btnActorAction.disabled = !state.directorSession;
+      el.directorSend.disabled = !state.directorSession;
+      setDirectorMode("待机", "");
+      if (state.directorSession) el.directorInput.focus();
+    }
+  }
+
+  async function cutFree(silent) {
+    if (!state.directorSession) return;
+    state.freeRunning = false;
+    try {
+      await api(`/api/director/sessions/${state.directorSession.id}/cut`, { method: "POST" });
+      if (!silent) toast("已 Cut，回到玩家操作", "ok");
+      setDirectorMode("待机", "");
+      el.btnCut.disabled = true;
+    } catch (e) {
+      fail(e, "Cut");
+    }
+  }
+
+  async function closeDirector(silent) {
+    if (!state.directorSession) return;
+    if (!silent && !confirm("落幕？本场演出会结束。")) return;
+    state.freeRunning = false;
+    const id = state.directorSession.id;
+    try {
+      await api(`/api/director/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!silent) toast("已落幕", "ok");
+      await loadHealth();
+    } catch (e) {
+      fail(e, "落幕");
+    }
+    state.directorSession = null;
+    el.directorStage.innerHTML = '<div class="story-empty">选一个世界观、勾 1-3 个主人公，点【开幕】</div>';
+    el.directorInfo.textContent = "未开始";
+    el.directorInput.disabled = true;
+    el.directorInput.value = "";
+    el.directorSend.disabled = true;
+    el.btnCloseDirector.disabled = true;
+    el.btnActorAction.disabled = true;
+    el.btnFree.disabled = true;
+    el.btnCut.disabled = true;
+    el.actorPick.innerHTML = "";
+    el.actorPick.disabled = true;
+    setDirectorMode("待机", "");
+    updateOpenDirectorState();
+  }
+
+  // ----------------------------------------------------------- 社区
+  const INTENSITY_KEYS = ["normal", "hot", "weird", "mad"];
+  const INTENSITY_TEXT = { normal: "平常", hot: "劲爆", weird: "猎奇", mad: "疯狂" };
+  const REACTION_TEXT = { like: "已点赞", dislike: "已不喜欢" };
+
+  function currentIntensity() {
+    const idx = Number(el.intensityDial.value || 0);
+    return INTENSITY_KEYS[Math.max(0, Math.min(3, idx))];
+  }
+
+  function syncIntensityLabel() {
+    el.intensityLabel.textContent = INTENSITY_TEXT[currentIntensity()] || "平常";
+  }
+
+  async function loadNews() {
+    try {
+      const data = await api("/api/community/news");
+      if (data.board) {
+        state.news = data.board;
+        el.intensityDial.value = Math.max(0, INTENSITY_KEYS.indexOf(data.board.intensity));
+        syncIntensityLabel();
+        renderNewsGrid();
+      } else {
+        el.newsGrid.innerHTML = '<div class="story-empty">还没有新闻，点【刷新新闻】</div>';
+      }
+      renderTaste(data.taste);
+    } catch (e) {
+      fail(e, "加载社区");
+    }
+  }
+
+  function renderTaste(taste) {
+    if (!taste || !taste.length) {
+      el.tasteLine.textContent = "话题偏好：还没有任何点赞 / 不喜欢";
+      return;
+    }
+    el.tasteLine.textContent = "话题偏好：" + taste.map((row) =>
+      `${row.topic} ${row.frequency}（赞${row.like}/踩${row.dislike}）`).join(" · ");
+  }
+
+  function renderNewsGrid() {
+    el.newsGrid.innerHTML = "";
+    const board = state.news;
+    if (!board || !board.items || !board.items.length) {
+      el.newsGrid.innerHTML = '<div class="story-empty">还没有新闻，点【刷新新闻】</div>';
+      return;
+    }
+    board.items.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "news-card" + (state.newsPick && state.newsPick.id === item.id ? " active" : "");
+      card.dataset.id = item.id;
+
+      const title = document.createElement("div");
+      title.className = "news-title";
+      title.textContent = item.title;
+
+      const lede = document.createElement("div");
+      lede.className = "news-lede";
+      lede.textContent = item.lede || "（无导语）";
+
+      const meta = document.createElement("div");
+      meta.className = "news-meta";
+      const topicBadge = document.createElement("span");
+      topicBadge.className = "badge";
+      topicBadge.textContent = item.topic || "综合";
+      const cast = document.createElement("span");
+      cast.textContent = item.cast.join("、");
+      meta.append(topicBadge, cast);
+      if (item.reaction) {
+        const mark = document.createElement("span");
+        mark.textContent = REACTION_TEXT[item.reaction] || "";
+        meta.append(mark);
+      }
+
+      card.append(title, lede, meta);
+      card.addEventListener("click", () => openNews(item.id));
+      el.newsGrid.appendChild(card);
+    });
+  }
+
+  async function openNews(id) {
+    el.newsDetail.innerHTML = '<div class="story-empty">记者正在写稿…</div>';
+    try {
+      const item = await api(`/api/community/news/${id}`);
+      state.newsPick = item;
+      const hook = ((state.news && state.news.items) || []).find((n) => n.id === item.id);
+      if (hook) {
+        hook.body = item.body;
+        hook.reaction = item.reaction;
+      }
+      renderNewsDetail(item);
+      renderNewsGrid();
+    } catch (e) {
+      el.newsDetail.innerHTML = '<div class="story-empty">没能打开这条新闻</div>';
+      fail(e, "打开新闻");
+    }
+  }
+
+  function renderNewsDetail(item) {
+    el.newsDetail.innerHTML = "";
+    const head = document.createElement("div");
+    head.style.display = "grid";
+    head.style.gap = "4px";
+    const h = document.createElement("div");
+    h.className = "news-title";
+    h.style.fontSize = "16px";
+    h.textContent = item.title;
+    const sub = document.createElement("div");
+    sub.className = "news-lede";
+    sub.style.color = "#a9bad8";
+    sub.textContent = item.lede || "";
+    head.append(h, sub);
+
+    const body = document.createElement("div");
+    body.className = "news-body";
+    body.textContent = item.body || "（没有正文）";
+
+    el.newsDetail.append(head, body);
+    el.newsDetail.scrollTop = 0;
+    el.newsDetailInfo.textContent =
+      `话题 ${item.topic || "综合"} · ${(item.cast || []).join("、") || "无角色"} · ` +
+      `${INTENSITY_TEXT[item.intensity] || ""} · ${(item.body || "").length} 字`;
+    el.btnLikeNews.disabled = false;
+    el.btnDislikeNews.disabled = false;
+  }
+
+  async function refreshNews() {
+    const intensity = currentIntensity();
+    el.btnNewsRefresh.disabled = true;
+    el.newsHint.textContent = `正在按「${INTENSITY_TEXT[intensity]}」刷新三条新闻…`;
+    try {
+      const data = await api("/api/community/news/refresh", {
+        method: "POST",
+        body: { intensity: intensity },
+      });
+      state.news = data.board;
+      state.newsPick = null;
+      el.newsDetail.innerHTML = '<div class="story-empty">点上面一条新闻查看详情</div>';
+      el.newsDetailInfo.textContent = "";
+      el.btnLikeNews.disabled = true;
+      el.btnDislikeNews.disabled = true;
+      renderNewsGrid();
+      renderTaste(data.taste);
+      el.newsHint.textContent = `已刷新（${INTENSITY_TEXT[intensity]}）：点标题看正文，点赞 / 不喜欢会调话题频率`;
+      toast("新闻已刷新", "ok");
+    } catch (e) {
+      el.newsHint.textContent = "刷新失败：先确认 1 号区的配置可用";
+      fail(e, "刷新新闻");
+    } finally {
+      el.btnNewsRefresh.disabled = false;
+    }
+  }
+
+  async function sendNewsFeedback(reaction) {
+    if (!state.newsPick) return toast("先点开一条新闻", "err");
+    const id = state.newsPick.id;
+    el.btnLikeNews.disabled = true;
+    el.btnDislikeNews.disabled = true;
+    try {
+      const data = await api(`/api/community/news/${id}/feedback`, {
+        method: "POST",
+        body: { reaction: reaction },
+      });
+      state.newsPick.reaction = data.item.reaction;
+      const hook = ((state.news && state.news.items) || []).find((n) => n.id === id);
+      if (hook) hook.reaction = data.item.reaction;
+      renderNewsGrid();
+      renderTaste(data.taste);
+      const row = (data.taste || []).find((r) => r.topic === state.newsPick.topic);
+      const tail = row ? `，这类话题（${row.topic}）下次出现：${row.frequency}` : "";
+      toast((reaction === "like" ? "已点赞" : "已记下不喜欢") + tail, "ok");
+    } catch (e) {
+      fail(e, "反馈");
+    } finally {
+      el.btnLikeNews.disabled = false;
+      el.btnDislikeNews.disabled = false;
+    }
+  }
+
+  // ----------------------------------------------------------- 写稿
+  function renderScriptCast() {
+    state.scriptPicks = (state.scriptPicks || []).filter((name) => state.chars.includes(name));
+    el.scriptCast.innerHTML = "";
+    if (!state.chars.length) {
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = "（无角色，先去「2. 角色」建）";
+      el.scriptCast.appendChild(span);
+      return;
+    }
+    state.chars.forEach((name) => {
+      const label = document.createElement("label");
+      label.className = "cast-pick";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = name;
+      box.checked = state.scriptPicks.includes(name);
+      box.addEventListener("change", () => toggleScriptPick(name, box.checked));
+      const span = document.createElement("span");
+      span.textContent = name;
+      label.append(box, span);
+      el.scriptCast.appendChild(label);
+    });
+  }
+
+  function toggleScriptPick(name, checked) {
+    const picks = state.scriptPicks.filter((item) => item !== name);
+    if (checked) {
+      if (picks.length >= 3) {
+        toast("写稿对象最多 3 个", "err");
+        renderScriptCast();
+        return;
+      }
+      picks.push(name);
+    }
+    state.scriptPicks = picks;
+    renderScriptCast();
+  }
+
+  function renderScriptRefs() {
+    const refs = state.scriptRefs || { kinds: [], stories: [], worldviews: [] };
+    el.scriptRefKind.innerHTML = "";
+    (refs.kinds.length ? refs.kinds : [{ key: "none", label: "不用参考" }]).forEach((kind) => {
+      const opt = document.createElement("option");
+      opt.value = kind.key;
+      opt.textContent = kind.label;
+      el.scriptRefKind.appendChild(opt);
+    });
+    renderScriptRefPick();
+  }
+
+  function renderScriptRefPick() {
+    const refs = state.scriptRefs || { stories: [], worldviews: [] };
+    const kind = el.scriptRefKind.value;
+    el.scriptRefText.style.display = kind === "text" ? "block" : "none";
+    el.scriptRefPick.innerHTML = "";
+    if (kind === "text" || kind === "none") {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = kind === "none" ? "（不用参考）" : "（下面粘贴）";
+      el.scriptRefPick.appendChild(opt);
+      el.scriptRefPick.disabled = true;
+      return;
+    }
+    const rows = kind === "story" ? refs.stories : refs.worldviews;
+    el.scriptRefPick.disabled = !rows.length;
+    if (!rows.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "（这一类还没有）";
+      el.scriptRefPick.appendChild(opt);
+      return;
+    }
+    rows.forEach((row) => {
+      const opt = document.createElement("option");
+      opt.value = row.name;
+      opt.textContent = row.name;
+      opt.title = row.hint || "";
+      el.scriptRefPick.appendChild(opt);
+    });
+  }
+
+  function renderScriptLengths(lengths) {
+    const keep = el.scriptLength.value;
+    el.scriptLength.innerHTML = "";
+    (lengths || [500, 1000, 2000, 5000]).forEach((n) => {
+      const opt = document.createElement("option");
+      opt.value = String(n);
+      opt.textContent = n + " 字";
+      el.scriptLength.appendChild(opt);
+    });
+    if (keep) el.scriptLength.value = keep;
+  }
+
+  function renderScript() {
+    const s = state.script;
+    if (!s) {
+      el.scriptInfo.textContent = "还没有稿子";
+      el.scriptOutline.textContent = "";
+      if (document.activeElement !== el.scriptBody) el.scriptBody.value = "";
+      el.scriptBody.disabled = true;
+      el.btnScriptNext.disabled = true;
+      el.btnScriptRewrite.disabled = true;
+      el.btnScriptSave.disabled = true;
+      el.btnScriptDrop.disabled = true;
+      return;
+    }
+    const phaseText = s.phase === "ready" ? "初稿完成" : (s.phase === "rewriting" ? "打回重写中" : "写稿中");
+    el.scriptInfo.textContent =
+      phaseText + " · " + s.done + "/" + s.total + " 段 · " + s.body_length + " 字 · 档位 " + scriptLevelText(s.intensity) +
+      (s.reference_source ? " · 参考 " + s.reference_source : "") +
+      (s.rounds ? " · 打回 " + s.rounds + " 次" : "") +
+      (s.saved_name ? " · 已保存《" + s.saved_name + "》" : " · 还没保存");
+    el.scriptTitle.value = s.saved_name || s.title || "";
+    if (document.activeElement !== el.scriptBody) el.scriptBody.value = s.body;
+    el.scriptBody.disabled = false;
+    el.scriptOutline.textContent = s.outline.map((line, i) => (i + 1) + ". " + line).join("\n");
+    el.btnScriptNext.disabled = s.phase === "ready";
+    el.btnScriptRewrite.disabled = s.phase !== "ready" || !s.body_length;
+    el.btnScriptSave.disabled = !s.body_length;
+    el.btnScriptDrop.disabled = false;
+  }
+
+  async function loadManuscripts() {
+    try {
+      const data = await api("/api/community/manuscripts");
+      state.scriptRefs = data.references || { kinds: [], stories: [], worldviews: [] };
+      renderScriptRefs();
+      renderScriptLengths(data.lengths);
+      renderSavedScripts(data.saved);
+      if (!state.script && data.drafts && data.drafts.length) {
+        state.script = data.drafts[0];
+      }
+      renderScript();
+    } catch (e) {
+      fail(e, "加载写稿");
+    }
+  }
+
+  async function startScript() {
+    if (state.script && state.script.body_length && !state.script.saved_name) {
+      if (!confirm("当前这份稿子还没保存，开新稿会把它丢掉，继续？")) return;
+    }
+    if (!state.scriptPicks.length) return toast("先勾 1-3 个写稿对象", "err");
+    const kind = el.scriptRefKind.value;
+    const payload = {
+      characters: state.scriptPicks.slice(),
+      intensity: currentIntensity(),
+      length: parseInt(el.scriptLength.value, 10) || 1000,
+      reference_kind: kind,
+      reference_name: kind === "story" || kind === "worldview" ? el.scriptRefPick.value : "",
+      reference_text: kind === "text" ? el.scriptRefText.value : "",
+    };
+    el.btnScriptStart.disabled = true;
+    el.scriptHint.textContent = "正在按「" + scriptLevelText(payload.intensity) + "」出标题与大纲……";
+    try {
+      const data = await api("/api/community/manuscripts/start", { method: "POST", body: payload });
+      state.script = data.draft;
+      renderScript();
+      await writeLoop();
+    } catch (e) {
+      el.scriptHint.textContent = "开稿失败：先确认 1 号区的配置可用";
+      fail(e, "开稿");
+    } finally {
+      el.btnScriptStart.disabled = false;
+    }
+  }
+
+  async function writeLoop() {
+    while (state.script && state.script.phase !== "ready") {
+      const rewriting = state.script.phase === "rewriting";
+      el.scriptHint.textContent =
+        "正在" + (rewriting ? "重写" : "写") + "第 " + (state.script.done + 1) + "/" + state.script.total + " 段……";
+      try {
+        const data = await api("/api/community/manuscripts/" + state.script.id + "/next", { method: "POST" });
+        state.script = data.draft;
+      } catch (e) {
+        el.scriptHint.textContent = "这一段写失败了：草稿还在，点【继续写下一段】接着来";
+        fail(e, "写下一段");
+        return;
+      }
+      renderScript();
+    }
+    el.scriptHint.textContent = "写完了：" + state.script.body_length + " 字（可手改 / 打回 / 保存）";
+  }
+
+  async function nextScript() {
+    if (!state.script) return toast("先开稿", "err");
+    try {
+      const data = await api("/api/community/manuscripts/" + state.script.id + "/next", { method: "POST" });
+      state.script = data.draft;
+      renderScript();
+      if (state.script.phase === "ready") {
+        el.scriptHint.textContent = "写完了：" + state.script.body_length + " 字（可手改 / 打回 / 保存）";
+      }
+    } catch (e) {
+      fail(e, "写下一段");
+    }
+  }
+
+  async function rewriteScript() {
+    if (!state.script) return toast("先开稿", "err");
+    const need = el.scriptNeed.value.trim();
+    if (!need) return toast("先写打回要求", "err");
+    el.btnScriptRewrite.disabled = true;
+    el.scriptHint.textContent = "正在按新要求重写……";
+    try {
+      const data = await api("/api/community/manuscripts/" + state.script.id + "/rewrite", {
+        method: "POST",
+        body: { requirement: need, body: el.scriptBody.value },
+      });
+      state.script = data.draft;
+      renderScript();
+      await writeLoop();
+      el.scriptNeed.value = "";
+    } catch (e) {
+      el.scriptHint.textContent = "打回失败";
+      fail(e, "打回");
+    } finally {
+      renderScript();
+    }
+  }
+
+  async function saveScript() {
+    if (!state.script) return toast("先开稿", "err");
+    try {
+      const data = await api("/api/community/manuscripts/" + state.script.id + "/save", {
+        method: "POST",
+        body: { name: el.scriptTitle.value.trim(), body: el.scriptBody.value },
+      });
+      state.script = data.draft;
+      renderScript();
+      renderSavedScripts(data.saved);
+      toast("已保存《" + data.manuscript["标题"] + "》", "ok");
+    } catch (e) {
+      fail(e, "保存");
+    }
+  }
+
+  async function dropScript() {
+    if (!state.script) return;
+    if (!confirm("丢弃这份稿子？没保存的正文会直接消失。")) return;
+    try {
+      await api("/api/community/manuscripts/" + state.script.id, { method: "DELETE" });
+    } catch (e) {
+      fail(e, "丢弃");
+      return;
+    }
+    state.script = null;
+    el.scriptTitle.value = "";
+    el.scriptNeed.value = "";
+    renderScript();
+    el.scriptHint.textContent = "已丢弃（没保存的稿子已经没了）";
+  }
+
+  function renderSavedScripts(rows) {
+    el.savedScripts.innerHTML = "";
+    if (!rows || !rows.length) {
+      el.savedScripts.textContent = "已保存稿件：还没有";
+      return;
+    }
+    const head = document.createElement("div");
+    head.textContent = "已保存稿件（" + rows.length + "）";
+    el.savedScripts.appendChild(head);
+    rows.forEach((row) => {
+      const line = document.createElement("div");
+      line.className = "script-row";
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent =
+        "《" + row.name + "》 " + row.body_length + " 字 · " + row.characters.join("、") +
+        " · " + scriptLevelText(row.intensity) + (row.rounds ? " · 打回 " + row.rounds + " 次" : "");
+      const view = document.createElement("button");
+      view.textContent = "查看";
+      view.addEventListener("click", () => openSavedScript(row.name));
+      const del = document.createElement("button");
+      del.className = "danger";
+      del.textContent = "删除";
+      del.addEventListener("click", () => deleteSavedScript(row.name));
+      line.append(span, view, del);
+      el.savedScripts.appendChild(line);
+    });
+  }
+
+  async function openSavedScript(name) {
+    try {
+      const data = await api("/api/community/manuscripts/saved/" + encodeURIComponent(name));
+      el.savedPreview.style.display = "grid";
+      el.savedPreview.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "news-title";
+      title.textContent = "《" + data["标题"] + "》 " + (data["正文"] || "").length + " 字";
+      const body = document.createElement("div");
+      body.className = "news-body";
+      body.textContent = data["正文"] || "";
+      el.savedPreview.append(title, body);
+      el.savedPreview.scrollTop = 0;
+    } catch (e) {
+      fail(e, "读已保存稿件");
+    }
+  }
+
+  async function deleteSavedScript(name) {
+    if (!confirm("删除已保存的《" + name + "》？")) return;
+    try {
+      await api("/api/community/manuscripts/saved/" + encodeURIComponent(name), { method: "DELETE" });
+      el.savedPreview.style.display = "none";
+      const data = await api("/api/community/manuscripts");
+      renderSavedScripts(data.saved);
+      toast("已删除《" + name + "》", "ok");
+    } catch (e) {
+      fail(e, "删除稿件");
+    }
+  }
+
+  function scriptLevelText(key) {
+    return INTENSITY_TEXT[key] || "平常";
+  }
+
+  // ----------------------------------------------------------- 对话
+  function fillStoryCharSelect() {
+    const current = el.storyChar.value;
+    el.storyChar.innerHTML = "";
+    if (!state.chars.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "（无角色，先去创建）";
+      el.storyChar.appendChild(opt);
+      el.btnOpenStory.disabled = true;
+      return;
+    }
+    state.chars.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      el.storyChar.appendChild(opt);
+    });
+    if (current && state.chars.includes(current)) el.storyChar.value = current;
+    el.btnOpenStory.disabled = !(state.storyPick && el.storyChar.value);
+  }
+
+  async function openStory() {
+    const story = state.storyPick;
+    const character = el.storyChar.value;
+    if (!story) return toast("先在书架里翻开一本书", "err");
+    if (!character) return toast("先选一个人物", "err");
+    el.btnOpenStory.disabled = true;
+    el.storySessionInfo.textContent = "正在写开场…";
+    try {
+      const session = await api("/api/story/sessions", {
+        method: "POST",
+        body: { story: story, character: character },
+      });
+      state.storySession = session;
+      el.storySessionInfo.textContent = `《${session.story}》 · ${session.character} · 会话 ${session.id}`;
+      el.storyMessages.innerHTML = "";
+      session.messages.forEach((m) => appendStoryMessage(m, session.character));
+      el.storyInput.disabled = false;
+      el.storySend.disabled = false;
+      el.btnCloseStory.disabled = false;
+      el.storyInput.focus();
+      await loadStories();
+    } catch (e) {
+      el.storySessionInfo.textContent = "未开始";
+      fail(e, "进入故事");
+    } finally {
+      el.btnOpenStory.disabled = false;
+    }
+  }
+
+  function appendStoryMessage(m, character) {
+    if (m.role === "system") {
+      const box = document.createElement("details");
+      box.className = "sys";
+      const sum = document.createElement("summary");
+      sum.textContent = "故事书 system 提示词（点击展开）";
+      const pre = document.createElement("pre");
+      pre.textContent = m.content;
+      box.append(sum, pre);
+      el.storyMessages.appendChild(box);
+      return;
+    }
+    if (m.role === "user") {
+      pushStoryBubble("user", "主角", m.content);
+      return;
+    }
+    renderStoryText(m.content, character || (state.storySession ? state.storySession.character : "角色"));
+  }
+
+  function renderStoryText(text, character) {
+    const lines = String(text || "").split(/\r?\n/);
+    let last = null;
+    lines.forEach((line) => {
+      const raw = line.trim();
+      if (!raw) return;
+      let m;
+      if ((m = raw.match(/^旁白\s*[：:]\s*(.*)$/))) {
+        last = pushStoryBubble("narration", "旁白", m[1]);
+        return;
+      }
+      if ((m = raw.match(/^主角\s*[：:]\s*(.*)$/))) {
+        last = pushStoryBubble("user", "主角", m[1]);
+        return;
+      }
+      const escaped = character.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if ((m = raw.match(new RegExp("^" + escaped + "\\s*[：:]\\s*(.*)$")))) {
+        last = pushStoryBubble("assistant", character, m[1]);
+        return;
+      }
+      if (last) {
+        last.querySelector("div").textContent += " " + raw;
+      } else {
+        last = pushStoryBubble("narration", "旁白", raw);
+      }
+    });
+    el.storyMessages.scrollTop = el.storyMessages.scrollHeight;
+  }
+
+  function pushStoryBubble(kind, who, text) {
+    const bubble = document.createElement("div");
+    bubble.className = "msg " + kind;
+    const label = document.createElement("span");
+    label.className = "who";
+    label.textContent = who;
+    const body = document.createElement("div");
+    body.textContent = text;
+    bubble.append(label, body);
+
+    const empty = el.storyMessages.querySelector(".story-empty");
+    if (empty) empty.remove();
+    el.storyMessages.appendChild(bubble);
+    el.storyMessages.scrollTop = el.storyMessages.scrollHeight;
+    return bubble;
+  }
+
+  async function sendStory() {
+    if (!state.storySession) return toast("先进入故事", "err");
+    const content = el.storyInput.value.trim();
+    if (!content) return;
+    el.storySend.disabled = true;
+    el.storyInput.value = "";
+    pushStoryBubble("user", "主角", content);
+    try {
+      const res = await api(`/api/story/sessions/${state.storySession.id}/messages`, {
+        method: "POST",
+        body: { content: content },
+      });
+      renderStoryText(res.reply, state.storySession.character);
+    } catch (e) {
+      el.storyInput.value = content;
+      fail(e, "推进故事");
+    } finally {
+      el.storySend.disabled = false;
+      el.storyInput.focus();
+    }
+  }
+
+  async function closeStory(silent) {
+    if (!state.storySession) return;
+    if (!silent && !confirm("合上这本书？当前故事进度会结束。")) return;
+    const id = state.storySession.id;
+    try {
+      await api(`/api/story/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!silent) toast("故事书已合上", "ok");
+      await loadHealth();
+    } catch (e) {
+      fail(e, "合上故事书");
+    }
+    state.storySession = null;
+    el.storyMessages.innerHTML = '<div class="story-empty">选一本书、一个人物，点【进入故事】</div>';
+    el.storySessionInfo.textContent = "未开始";
+    el.storyInput.disabled = true;
+    el.storyInput.value = "";
+    el.storySend.disabled = true;
+    el.btnCloseStory.disabled = true;
+  }
+  async function newSession() {
+    const character = el.chatChar.value;
+    if (!character) return toast("先选一个角色", "err");
+    el.btnNewSession.disabled = true;
+    el.sessionInfo.textContent = el.chatMode.value === "invite" ? "正在等待角色开口…" : "创建会话…";
+    try {
+      const session = await api("/api/chat/sessions", {
+        method: "POST",
+        body: { character: character, mode: el.chatMode.value },
+      });
+      state.session = session;
+      el.sessionInfo.textContent = `${session.character} · ${session.mode === "invite" ? "应邀" : "拜访"} · 会话 ${session.id}`;
+      el.messages.innerHTML = "";
+      session.messages.forEach((m) => appendMessage(m));
+      el.chatInput.disabled = false;
+      el.btnSend.disabled = false;
+      el.btnCloseSession.disabled = false;
+      el.chatInput.focus();
+    } catch (e) {
+      el.sessionInfo.textContent = "未开始";
+      fail(e, "新建会话");
+    } finally {
+      el.btnNewSession.disabled = false;
+    }
+  }
+
+  function appendMessage(m) {
+    if (m.role === "system") {
+      const box = document.createElement("details");
+      box.className = "sys";
+      const sum = document.createElement("summary");
+      sum.textContent = "system 提示词（点击展开）";
+      const pre = document.createElement("pre");
+      pre.textContent = m.content;
+      box.append(sum, pre);
+      el.messages.appendChild(box);
+      return;
+    }
+    const bubble = document.createElement("div");
+    bubble.className = "msg " + m.role;
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = m.role === "user" ? "你" : (state.session ? state.session.character : "角色");
+    const body = document.createElement("div");
+    body.textContent = m.content;
+    bubble.append(who, body);
+    el.messages.appendChild(bubble);
+    el.messages.scrollTop = el.messages.scrollHeight;
+  }
+
+  async function sendMessage() {
+    if (!state.session) return toast("先新建会话", "err");
+    const content = el.chatInput.value.trim();
+    if (!content) return;
+
+    el.btnSend.disabled = true;
+    el.chatInput.value = "";
+    appendMessage({ role: "user", content: content });
+
+    try {
+      const res = await api(`/api/chat/sessions/${state.session.id}/messages`, {
+        method: "POST",
+        body: { content: content },
+      });
+      appendMessage({ role: "assistant", content: res.reply });
+    } catch (e) {
+      appendMessage({ role: "system", content: "（上一条发送失败：" + e.message + "）" });
+      el.chatInput.value = content;
+      fail(e, "发送消息");
+    } finally {
+      el.btnSend.disabled = false;
+      el.chatInput.focus();
+    }
+  }
+
+  async function closeSession() {
+    if (!state.session) return;
+    if (!confirm("结束当前会话？")) return;
+    const id = state.session.id;
+    try {
+      await api(`/api/chat/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
+      toast("会话已结束", "ok");
+      await loadHealth();
+    } catch (e) {
+      fail(e, "结束会话");
+    }
+    state.session = null;
+    el.messages.innerHTML = "";
+    el.sessionInfo.textContent = "未开始";
+    el.chatInput.disabled = true;
+    el.chatInput.value = "";
+    el.btnSend.disabled = true;
+    el.btnCloseSession.disabled = true;
+  }
+
+
+  // ----------------------------------------------------------- 世界管理者（区域）
+  async function loadRegions() {
+    try {
+      const data = await api("/api/regions");
+      state.region = data.current;
+      state.regions = data.regions || [];
+      renderRegions(data);
+    } catch (e) {
+      fail(e, "区域列表");
+    }
+  }
+
+  function renderRegions(data) {
+    el.regionList.innerHTML = "";
+    if (!state.regions.length) {
+      el.regionList.innerHTML = '<div class="muted">还没有区域</div>';
+      return;
+    }
+    state.regions.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "region-card" + (item.current ? " current" : "");
+
+      const c = item.counts || {};
+      const head = document.createElement("div");
+      head.className = "region-head";
+      const name = document.createElement("strong");
+      name.textContent = item.name;
+      const flag = document.createElement("span");
+      flag.className = "badge" + (item.current ? " ok" : "");
+      flag.textContent = item.current ? "使用中" : "可切换";
+      head.append(name, flag);
+      if (c.readable === false) {
+        // 目录被别的程序占着（或处于 Windows 的删除挂起），读不到内容
+        const warn = document.createElement("span");
+        warn.className = "badge err";
+        warn.textContent = "目录不可读";
+        head.append(warn);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "muted";
+      meta.textContent = "角色 " + (c.characters || 0) + " · 故事 " + (c.stories || 0) +
+        " · 世界观 " + (c.worldviews || 0) + " · 稿件 " + (c.manuscripts || 0) +
+        (c.has_config ? " · 已配模型" : " · 未配模型") +
+        (c.readable === false ? " · 目录读不出来：先关掉占用它的窗口，再重启 MyZone" : "");
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+      if (!item.current) {
+        const go = document.createElement("button");
+        go.textContent = "切换到这里";
+        go.addEventListener("click", () => switchRegion(item.name));
+        actions.append(go);
+      }
+      const exp = document.createElement("button");
+      exp.textContent = "导出";
+      exp.addEventListener("click", () => exportRegion(item.name));
+      actions.append(exp);
+      if (!item.current) {
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "删除";
+        del.addEventListener("click", () => deleteRegion(item.name));
+        actions.append(del);
+      }
+      card.append(head, meta, actions);
+      el.regionList.appendChild(card);
+    });
+    el.regionHint.textContent = "共 " + state.regions.length + " 个区域，当前在「" + (data.current || "") + "」";
+  }
+
+  async function reloadEverything() {
+    await Promise.all([
+      loadRegions(), loadTrash(), loadGuardian(), loadHealth(), loadConfig(),
+      loadChars(), loadStories(), loadWorldviews(), loadNews(), loadManuscripts(),
+    ]);
+  }
+
+  async function createRegion() {
+    const name = el.newRegionName.value.trim();
+    if (!name) {
+      toast("先给新区域起个名字", "err");
+      return;
+    }
+    try {
+      const data = await api("/api/regions", {
+        method: "POST",
+        body: { name: name, inherit_config: !!el.newRegionInherit.checked },
+      });
+      el.newRegionName.value = "";
+      toast("已新建「" + data.created + "」，在卡片上点切换进入", "ok");
+      await loadRegions();
+      await loadTrash();
+    } catch (e) {
+      fail(e, "新建区域");
+    }
+  }
+
+  async function switchRegion(name) {
+    if (!confirm("切换到「" + name + "」？当前区域里的会话、草稿会被清空（数据本身还在原区域）。")) return;
+    try {
+      const data = await api("/api/regions/" + encodeURIComponent(name) + "/activate", { method: "POST" });
+      state.session = null;
+      state.storySession = null;
+      state.directorSession = null;
+      state.news = null;
+      state.script = null;
+      state.freeRunning = false;
+      el.messages.innerHTML = "";
+      el.storyMessages.innerHTML = "";
+      el.directorStage.innerHTML = "";
+      el.newsGrid.innerHTML = "";
+      el.scriptBody.value = "";
+      toast("已切换到「" + data.current + "」", "ok");
+      await reloadEverything();
+    } catch (e) {
+      fail(e, "切换区域");
+    }
+  }
+
+  async function deleteRegion(name) {
+    if (!confirm("把区域「" + name + "」移到回收站？里面的角色、故事、稿件会一起移走。\n回收站里可以恢复；想彻底删掉再单独清。\n\n如果目录正被别的程序占用，这一步会直接拒绝（数据不会动）。")) return;
+    el.regionOp.textContent = "正在删除 " + name + "…";
+    try {
+      await api("/api/regions/" + encodeURIComponent(name), { method: "DELETE" });
+      toast("已移到回收站，可以在「回收站」里恢复", "ok");
+      await loadRegions();
+      await loadTrash();
+    } catch (e) {
+      fail(e, "删除区域");
+    } finally {
+      el.regionOp.textContent = "";
+    }
+  }
+
+  async function loadTrash() {
+    try {
+      const data = await api("/api/regions/trash");
+      renderTrash(data.trash || []);
+    } catch (e) {
+      fail(e, "回收站");
+    }
+  }
+
+  function renderTrash(items) {
+    el.trashList.innerHTML = "";
+    if (!items.length) {
+      el.trashList.innerHTML = '<div class="muted">回收站是空的</div>';
+      return;
+    }
+    items.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "region-card";
+
+      const head = document.createElement("div");
+      head.className = "region-head";
+      const name = document.createElement("strong");
+      name.textContent = item.name;
+      const when = document.createElement("span");
+      when.className = "badge";
+      when.textContent = item.deleted_at.replace("-", " ");
+      head.append(name, when);
+
+      const meta = document.createElement("div");
+      meta.className = "muted";
+      const c = item.counts || {};
+      meta.textContent = "角色 " + (c.characters || 0) + " · 故事 " + (c.stories || 0) +
+        " · 稿件 " + (c.manuscripts || 0);
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+      const back = document.createElement("button");
+      back.textContent = "恢复";
+      back.addEventListener("click", () => restoreTrash(item));
+      const gone = document.createElement("button");
+      gone.className = "danger";
+      gone.textContent = "彻底删除";
+      gone.addEventListener("click", () => purgeTrash(item));
+      actions.append(back, gone);
+
+      card.append(head, meta, actions);
+      el.trashList.appendChild(card);
+    });
+  }
+
+  async function restoreTrash(item) {
+    try {
+      const data = await api("/api/regions/trash/" + encodeURIComponent(item.id) + "/restore", { method: "POST" });
+      toast("已恢复为「" + data.restored + "」（认证状态已重置）", "ok");
+      await loadRegions();
+      await loadTrash();
+    } catch (e) {
+      fail(e, "恢复区域");
+    }
+  }
+
+  async function purgeTrash(item) {
+    if (!confirm("彻底删除「" + item.name + "」？这一步之后真的找不回来了。")) return;
+    try {
+      await api("/api/regions/trash/" + encodeURIComponent(item.id), { method: "DELETE" });
+      toast("已彻底删除", "ok");
+      await loadTrash();
+    } catch (e) {
+      fail(e, "彻底删除");
+    }
+  }
+
+  async function exportRegion(name) {
+    el.regionOp.textContent = "正在打包 " + name + "…";
+    try {
+      const res = await fetch(state.baseUrl.replace(/\/+$/, "") + "/api/regions/" + encodeURIComponent(name) + "/export");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name + ".zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast("已导出「" + name + ".zip」（不含模型配置与密钥）", "ok");
+      log("OK", "导出区域 " + name + " · " + Math.round(blob.size / 1024) + "KB");
+    } catch (e) {
+      fail(e, "导出区域");
+    } finally {
+      el.regionOp.textContent = "";
+    }
+  }
+
+  async function importRegion(file) {
+    if (!file) return;
+    el.regionOp.textContent = "正在导入 " + file.name + "…";
+    try {
+      const buf = await file.arrayBuffer();
+      const res = await fetch(state.baseUrl.replace(/\/+$/, "") + "/api/regions/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/zip" },
+        body: buf,
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (_) { data = null; }
+      if (!res.ok) throw new Error((data && data.detail) || ("HTTP " + res.status));
+      toast("已导入为「" + data.imported + "」，请切过去后重新配置模型（包里不含密钥）", "ok");
+      await loadRegions();
+    } catch (e) {
+      fail(e, "导入区域");
+    } finally {
+      el.regionOp.textContent = "";
+      el.importRegionFile.value = "";
+    }
+  }
+
+  async function loadGuardian() {
+    try {
+      const data = await api("/api/guardian");
+      state.adult = !!data.adult;
+      el.guardBadge.textContent = state.adult ? "完整内容模式" : "受限内容模式";
+      el.guardBadge.className = "badge " + (state.adult ? "ok" : "warn");
+      el.guardHint.textContent = state.adult
+        ? "本区域已解锁：提示词不再附加内容边界。"
+        : "本区域未解锁：所有玩法都会追加内容边界（不写性、不写血腥细节、不涉违法操作、角色均为成年人）。";
+    } catch (e) {
+      fail(e, "内容模式");
+    }
+  }
+
+  async function verifyGuard() {
+    const code = el.guardCode.value;
+    if (!code.trim()) {
+      toast("请输入授权口令", "err");
+      return;
+    }
+    try {
+      await api("/api/guardian/verify", { method: "POST", body: { code: code } });
+      el.guardCode.value = "";
+      toast("已解锁完整内容模式（只对本区域生效）", "ok");
+      await Promise.all([loadGuardian(), loadHealth()]);
+    } catch (e) {
+      el.guardCode.value = "";
+      fail(e, "授权口令");
+    }
+  }
+
+  // ----------------------------------------------------------- 搜索
+  function scheduleSearch() {
+    clearTimeout(state.searchTimer);
+    const q = el.searchBox.value.trim();
+    if (!q) {
+      el.searchResults.innerHTML = "";
+      el.searchResults.classList.add("hidden");
+      return;
+    }
+    state.searchTimer = setTimeout(() => doSearch(q), 280);
+  }
+
+  async function doSearch(q) {
+    try {
+      renderSearchResults(await api("/api/search?q=" + encodeURIComponent(q)));
+    } catch (e) {
+      fail(e, "搜索");
+    }
+  }
+
+  function renderSearchResults(data) {
+    el.searchResults.innerHTML = "";
+    if (!data.total) {
+      const empty = document.createElement("div");
+      empty.className = "search-hit muted";
+      empty.textContent = "当前区域里没搜到「" + data.query + "」";
+      el.searchResults.appendChild(empty);
+      el.searchResults.classList.remove("hidden");
+      return;
+    }
+    data.groups.forEach((group) => {
+      const head = document.createElement("div");
+      head.className = "search-group";
+      head.textContent = group.label;
+      el.searchResults.appendChild(head);
+      group.items.forEach((item) => {
+        const hit = document.createElement("button");
+        hit.className = "search-hit";
+        const title = document.createElement("span");
+        title.textContent = item.title;
+        const snippet = document.createElement("span");
+        snippet.className = "muted";
+        snippet.textContent = item.snippet || "";
+        hit.append(title, snippet);
+        hit.addEventListener("click", () => {
+          el.searchResults.classList.add("hidden");
+          focusSection(item.kind);
+        });
+        el.searchResults.appendChild(hit);
+      });
+    });
+    el.searchResults.classList.remove("hidden");
+  }
+
+  function focusSection(kind) {
+    const map = { character: "charList", story: "storyList", worldview: "worldList", manuscript: "savedScripts" };
+    const target = $("#" + (map[kind] || "charList"));
+    const card = target && target.closest(".card");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast("已跳到对应板块", "ok");
+  }
+
+
+  // ----------------------------------------------------------- 导航高亮
+  function initSpy() {
+    const links = Array.from(document.querySelectorAll(".tabs a"));
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    const map = new Map();
+    links.forEach((a) => {
+      const sec = document.getElementById(a.getAttribute("href").slice(1));
+      if (sec) map.set(sec, a);
+    });
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((a) => a.classList.remove("active"));
+        const link = map.get(entry.target);
+        if (link) link.classList.add("active");
+      });
+    }, { rootMargin: "-140px 0px -65% 0px", threshold: 0 });
+    map.forEach((_, sec) => obs.observe(sec));
+      links.forEach((a) => a.addEventListener("click", (ev) => {
+        const sec = document.getElementById(a.getAttribute("href").slice(1));
+        if (!sec) return;
+        ev.preventDefault();
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (history.replaceState) history.replaceState(null, "", a.getAttribute("href"));
+        links.forEach((x) => x.classList.remove("active"));
+        a.classList.add("active");
+      }));
+  }
+
+  // ----------------------------------------------------------- 绑定
+  function bindEvents() {
+    $("#btnReloadAll").addEventListener("click", async () => {
+      state.baseUrl = el.baseUrl.value.trim().replace(/\/+$/, "");
+      el.docsLink.href = state.baseUrl + "/docs";
+      await Promise.all([loadHealth(), loadConfig(), loadChars(), loadStories()]);
+    });
+    $("#btnLoadConfig").addEventListener("click", loadConfig);
+    $("#btnReloadRegions").addEventListener("click", () => { loadRegions(); loadTrash(); });
+    $("#btnCreateRegion").addEventListener("click", createRegion);
+    el.newRegionName.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        createRegion();
+      }
+    });
+    el.importRegionFile.addEventListener("change", () => importRegion(el.importRegionFile.files[0]));
+    $("#btnGuardVerify").addEventListener("click", verifyGuard);
+    el.guardCode.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        verifyGuard();
+      }
+    });
+    el.searchBox.addEventListener("input", scheduleSearch);
+    el.searchBox.addEventListener("focus", () => {
+      if (el.searchBox.value.trim()) scheduleSearch();
+    });
+    document.addEventListener("click", (ev) => {
+      if (!ev.target.closest(".search-wrap")) el.searchResults.classList.add("hidden");
+    });
+    $("#btnOllamaModels").addEventListener("click", loadOllamaModels);
+    $("#btnLoadChars").addEventListener("click", loadChars);
+    $("#btnNewSession").addEventListener("click", newSession);
+    $("#btnCloseSession").addEventListener("click", closeSession);
+    $("#btnSend").addEventListener("click", sendMessage);
+    $("#btnClearLog").addEventListener("click", () => { el.log.textContent = ""; });
+
+    el.cfgForm.addEventListener("submit", submitConfig);
+    el.charForm.addEventListener("submit", submitChar);
+    el.storyForm.addEventListener("submit", submitStory);
+    $("#btnLoadStories").addEventListener("click", loadStories);
+    $("#btnStoryEdit").addEventListener("click", saveStoryEdit);
+    el.btnOpenStory.addEventListener("click", openStory);
+    el.btnCloseStory.addEventListener("click", () => closeStory(false));
+    el.storySend.addEventListener("click", sendStory);
+    el.storyChar.addEventListener("change", () => {
+      el.btnOpenStory.disabled = !(state.storyPick && el.storyChar.value);
+    });
+    el.storyInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+        ev.preventDefault();
+        sendStory();
+      }
+    });
+
+    el.cfgType.addEventListener("change", () => {
+      $$(".field-group").forEach((group) => {
+        group.classList.toggle("active", group.getAttribute("data-type") === el.cfgType.value);
+      });
+    });
+
+    el.worldForm.addEventListener("submit", submitWorld);
+    $("#btnLoadWorldviews").addEventListener("click", loadWorldviews);
+    $("#btnWorldEdit").addEventListener("click", saveWorldEdit);
+    el.directorWorld.addEventListener("change", () => {
+      state.worldPick = el.directorWorld.value || null;
+      updateOpenDirectorState();
+    });
+    el.btnOpenDirector.addEventListener("click", openDirector);
+    el.btnCloseDirector.addEventListener("click", () => closeDirector(false));
+    el.directorSend.addEventListener("click", sendDirector);
+    el.btnActorAction.addEventListener("click", actorAction);
+    el.btnFree.addEventListener("click", freeLoop);
+    el.btnCut.addEventListener("click", () => cutFree(false));
+
+    el.intensityDial.addEventListener("input", syncIntensityLabel);
+    el.btnNewsRefresh.addEventListener("click", refreshNews);
+    el.btnLikeNews.addEventListener("click", () => sendNewsFeedback("like"));
+    el.btnDislikeNews.addEventListener("click", () => sendNewsFeedback("dislike"));
+    el.scriptRefKind.addEventListener("change", renderScriptRefPick);
+    el.btnScriptStart.addEventListener("click", startScript);
+    el.btnScriptNext.addEventListener("click", nextScript);
+    el.btnScriptRewrite.addEventListener("click", rewriteScript);
+    el.btnScriptSave.addEventListener("click", saveScript);
+    el.btnScriptDrop.addEventListener("click", dropScript);
+    el.directorInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+        ev.preventDefault();
+        sendDirector();
+      }
+    });
+
+    el.chatInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+        ev.preventDefault();
+        sendMessage();
+      }
+    });
+
+  }
+
+  function init() {
+    el.baseUrl.value = state.baseUrl;
+    el.docsLink.href = state.baseUrl + "/docs";
+    $("#originText").textContent = location.protocol.startsWith("http")
+      ? "页面由后端托管，同源调用"
+      : "本地文件模式，跨源调用 " + state.baseUrl;
+    bindEvents();
+    initSpy();
+    log("INFO", "面板已加载，API 地址 " + state.baseUrl);
+    syncIntensityLabel();
+    Promise.all([loadRegions(), loadTrash(), loadGuardian(), loadHealth(), loadConfig(), loadChars(),
+                loadStories(), loadWorldviews(), loadNews(), loadManuscripts()]);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
